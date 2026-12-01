@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wirelink — Artist Page Builder</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="site-shell">
+    <header class="topbar">
+    <a class="brand" href="#" aria-label="Wirelink home">
+      <img class="brand-logo" src="assets/wirelink-logo.png" alt="Wirelink Artist Page Builder — Build. Share. Grow." />
+    </a>
+    <span class="topbar-note"><span class="live-dot"></span> LIVE BUILDER</span>
+    </header>
+
+    <main class="app">
+    <section class="editor">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">YOUR DIGITAL HOME</p>
+          <h1>Build your <span>Wirelink.</span></h1>
+        </div>
+        <span class="step-badge">01 <span>/ 02</span></span>
+      </div>
+      <p class="subtitle">Bring your music, socials, and story together on one page. Your preview updates as you edit.</p>
+
+      <div class="form-section">
+        <div class="form-section-heading">
+          <span class="section-number">01</span>
+          <div>
+            <h2>Your profile</h2>
+            <p>Make it unmistakably yours.</p>
+          </div>
+        </div>
+
+        <label for="displayName">Artist or brand name</label>
+        <input type="text" id="displayName" value="AG WISH" placeholder="Enter artist or brand name" autocomplete="name" />
+
+        <label for="bioText">Your bio <span class="optional-note">Short and memorable</span></label>
+        <input type="text" id="bioText" value="Recording Artist • Producer • Art is an act of intentionality" placeholder="A short line about you" />
+
+        <label for="avatarUrl">Profile picture URL <span class="optional-note">Optional</span></label>
+        <input type="url" id="avatarUrl" placeholder="https://example.com/photo.jpg" autocomplete="url" />
+        <label for="avatarUpload">Or upload a profile picture</label>
+        <input class="image-upload" type="file" id="avatarUpload" accept="image/*" />
+        <p id="avatarUploadStatus" class="field-hint" role="status">Upload an image or paste a direct image URL above.</p>
+
+        <label for="coverUrl">Cover header image URL <span class="optional-note">Optional</span></label>
+        <input type="url" id="coverUrl" placeholder="https://example.com/cover.jpg" autocomplete="url" />
+        <label for="coverUpload">Or upload a cover header image</label>
+        <input class="image-upload" type="file" id="coverUpload" accept="image/*" />
+        <p id="coverUploadStatus" class="field-hint" role="status">Use a wide image for the best fit.</p>
+      </div>
+
+      <div class="form-section links-section">
+        <div class="form-section-heading">
+          <span class="section-number">02</span>
+          <div>
+            <h2>Your destinations</h2>
+            <p>Add the places fans can find you.</p>
+          </div>
+        </div>
+
+        <label for="spotifyUrl">Spotify</label>
+        <input type="url" id="spotifyUrl" value="https://open.spotify.com" placeholder="https://open.spotify.com/..." autocomplete="url" />
+
+        <label for="appleUrl">Apple Music</label>
+        <input type="url" id="appleUrl" value="https://music.apple.com" placeholder="https://music.apple.com/..." autocomplete="url" />
+
+        <label for="audiomackUrl">Audiomack</label>
+        <input type="url" id="audiomackUrl" value="https://audiomack.com" placeholder="https://audiomack.com/..." autocomplete="url" />
+
+        <label for="youtubeUrl">YouTube</label>
+        <input type="url" id="youtubeUrl" value="https://youtube.com" placeholder="https://youtube.com/..." autocomplete="url" />
+
+        <p class="platform-group-label">SOCIAL PROFILES</p>
+        <label for="instagramUrl">Instagram</label>
+        <input type="url" id="instagramUrl" value="https://instagram.com/kubansoundmedia" placeholder="https://instagram.com/..." autocomplete="url" />
+
+        <label for="tiktokUrl">TikTok</label>
+        <input type="url" id="tiktokUrl" value="https://www.tiktok.com" placeholder="https://www.tiktok.com/@..." autocomplete="url" />
+      </div>
+
+      <div class="actions">
+        <button id="saveDraftBtn" class="secondary-button" type="button">Save draft</button>
+        <button id="copyCodeBtn" class="secondary-button" type="button">Copy HTML</button>
+        <button id="downloadPageBtn" type="button">
+          <span>Download page</span>
+          <span class="button-arrow" aria-hidden="true">↗</span>
+        </button>
+      </div>
+      <div class="action-statuses">
+        <span id="draftStatus" class="status" role="status" aria-live="polite"></span>
+        <span id="copyStatus" class="status" role="status" aria-live="polite"></span>
+      </div>
+      <p class="export-note">Drafts are saved in this browser. Download the HTML to publish with a hosting provider.</p>
+    </section>
+
+    <section class="preview-wrap" aria-label="Live Wirelink preview">
+      <div class="preview-content">
+        <div class="preview-heading">
+          <div>
+            <p class="eyebrow">THE FINISHED LOOK</p>
+            <h2>Your page, <span>live.</span></h2>
+          </div>
+          <span class="preview-live"><span class="live-dot"></span> LIVE PREVIEW</span>
+        </div>
+        <p class="preview-description">This is what your fans will see.</p>
+
+        <div class="phone-frame">
+          <div class="phone-topline"><span></span><span></span><span></span></div>
+          <div id="coverBox" class="cover-header" aria-hidden="true"></div>
+          <div class="profile-header">
+            <div id="avatarBox" class="avatar-placeholder">AG</div>
+            <span class="profile-label">OFFICIAL LINKS</span>
+            <h2 id="previewName">AG WISH</h2>
+            <p id="previewBio">Recording Artist • Producer • Art is an act of intentionality</p>
+          </div>
+
+          <div id="linksContainer" class="links-list"></div>
+
+          <footer class="powered-by">
+            <span>MADE FOR THE MUSIC</span>
+            <strong>KUBANSOUND <i>MEDIA</i></strong>
+          </footer>
+        </div>
+      </div>
+    </section>
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
