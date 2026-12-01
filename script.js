@@ -1,54 +1,77 @@
-const fields = {
-  name: document.getElementById("displayName"),
-  bio: document.getElementById("bioText"),
-  avatar: document.getElementById("avatarUrl"),
-  cover: document.getElementById("coverUrl"),
-  spotifyLabel: document.getElementById("spotifyLabel"),
-  spotify: document.getElementById("spotifyUrl"),
-  appleLabel: document.getElementById("appleLabel"),
-  apple: document.getElementById("appleUrl"),
-  audiomackLabel: document.getElementById("audiomackLabel"),
-  audiomack: document.getElementById("audiomackUrl"),
-  youtubeLabel: document.getElementById("youtubeLabel"),
-  youtube: document.getElementById("youtubeUrl"),
-  websiteLabel: document.getElementById("websiteLabel"),
-  website: document.getElementById("websiteUrl"),
-  instagramLabel: document.getElementById("instagramLabel"),
-  instagram: document.getElementById("instagramUrl"),
-  tiktokLabel: document.getElementById("tiktokLabel"),
-  tiktok: document.getElementById("tiktokUrl")
-};
+const SUPABASE_URL = "https://caiknjejophbyvtctckk.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_xya0SafVGsKZUom8j_YB9Q_nvg8_NtS";
+const PUBLIC_SITE_URL = "https://kubansound.github.io/Wirelink/";
+const MEDIA_BUCKET = "artist-media";
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
-const previewName = document.getElementById("previewName");
-const previewBio = document.getElementById("previewBio");
-const avatarBox = document.getElementById("avatarBox");
-const coverBox = document.getElementById("coverBox");
-const linksContainer = document.getElementById("linksContainer");
-const copyCodeBtn = document.getElementById("copyCodeBtn");
-const saveDraftBtn = document.getElementById("saveDraftBtn");
-const downloadPageBtn = document.getElementById("downloadPageBtn");
-const addCustomLinkBtn = document.getElementById("addCustomLinkBtn");
-const customLinksEditor = document.getElementById("customLinksEditor");
-const draftStatus = document.getElementById("draftStatus");
-const copyStatus = document.getElementById("copyStatus");
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const byId = id => document.getElementById(id);
+
+const authView = byId("authView");
+const dashboardView = byId("dashboardView");
+const publicView = byId("publicView");
+const siteHeader = byId("siteHeader");
+const accountBar = byId("accountBar");
+const accountEmail = byId("accountEmail");
+const authForm = byId("authForm");
+const authEmail = byId("authEmail");
+const authPassword = byId("authPassword");
+const passwordGroup = byId("passwordGroup");
+const authSubmitBtn = byId("authSubmitBtn");
+const authStatus = byId("authStatus");
+const googleSignInBtn = byId("googleSignInBtn");
+const forgotPasswordBtn = byId("forgotPasswordBtn");
+const signOutBtn = byId("signOutBtn");
+const pageStatus = byId("pageStatus");
+const savePageBtn = byId("savePageBtn");
+const publishPageBtn = byId("publishPageBtn");
+const copyShareUrlBtn = byId("copyShareUrlBtn");
+const shareUrlText = byId("shareUrlText");
+const analyticsUpdated = byId("analyticsUpdated");
 const imageUploads = {
   avatar: {
-    input: document.getElementById("avatarUpload"),
-    url: fields.avatar,
-    status: document.getElementById("avatarUploadStatus")
+    input: byId("avatarUpload"),
+    url: byId("avatarUrl"),
+    status: byId("avatarUploadStatus")
   },
   cover: {
-    input: document.getElementById("coverUpload"),
-    url: fields.cover,
-    status: document.getElementById("coverUploadStatus")
+    input: byId("coverUpload"),
+    url: byId("coverUrl"),
+    status: byId("coverUploadStatus")
   }
 };
-const uploadedImages = { avatar: "", cover: "" };
-const pendingImageReads = { avatar: null, cover: null };
-const imageSelectionVersions = { avatar: 0, cover: 0 };
-const waveformHTML = '<span class="waveform" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>';
-const DRAFT_STORAGE_KEY = "wirelink.artist-page.draft.v1";
-let draftSaveTimer = null;
+
+const fields = {
+  name: byId("displayName"),
+  bio: byId("bioText"),
+  slug: byId("slugInput"),
+  avatar: byId("avatarUrl"),
+  cover: byId("coverUrl"),
+  spotifyLabel: byId("spotifyLabel"),
+  spotify: byId("spotifyUrl"),
+  appleLabel: byId("appleLabel"),
+  apple: byId("appleUrl"),
+  audiomackLabel: byId("audiomackLabel"),
+  audiomack: byId("audiomackUrl"),
+  youtubeLabel: byId("youtubeLabel"),
+  youtube: byId("youtubeUrl"),
+  websiteLabel: byId("websiteLabel"),
+  website: byId("websiteUrl"),
+  instagramLabel: byId("instagramLabel"),
+  instagram: byId("instagramUrl"),
+  tiktokLabel: byId("tiktokLabel"),
+  tiktok: byId("tiktokUrl")
+};
+
+const previewName = byId("previewName");
+const previewBio = byId("previewBio");
+const avatarBox = byId("avatarBox");
+const coverBox = byId("coverBox");
+const linksContainer = byId("linksContainer");
+const customLinksEditor = byId("customLinksEditor");
+const addCustomLinkBtn = byId("addCustomLinkBtn");
+const selectedImages = { avatar: null, cover: null };
+const imagePreviewUrls = { avatar: "", cover: "" };
 
 const platformIcons = {
   website: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#f1a94e" stroke-width="1.7"/><path d="M3.5 12h17M12 3c2.4 2.5 3.5 5.5 3.5 9s-1.1 6.5-3.5 9c-2.4-2.5-3.5-5.5-3.5-9S9.6 5.5 12 3Z" fill="none" stroke="#f1a94e" stroke-width="1.5"/></svg>',
@@ -74,6 +97,7 @@ const platformDefinitions = [
   { key: "instagram", labelKey: "instagramLabel", icon: "instagram", waveform: false },
   { key: "tiktok", labelKey: "tiktokLabel", icon: "tiktok", waveform: false }
 ];
+const builtInKeys = new Set(platformDefinitions.map(item => item.key));
 const customIconOptions = [
   ["website", "Website"],
   ["link", "Link"],
@@ -82,39 +106,162 @@ const customIconOptions = [
   ["camera", "Camera"],
   ["shop", "Shop"]
 ];
+
+let authMode = "signin";
+let authMethod = "password";
+let currentUser = null;
+let artistPage = null;
 let customLinks = [];
 let customLinkCounter = 0;
-const MAX_CUSTOM_LINKS = 12;
+let dashboardLoadFor = "";
+
+function isHttpsUrl(value) {
+  if (!value) return false;
+  try {
+    return new URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function safeImageURL(value) {
+  if (!value) return "";
+  if (value.startsWith("blob:")) return value;
+  return isHttpsUrl(value) ? value : "";
+}
+
+function slugify(value) {
+  return value
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 38);
+}
+
+function makeId() {
+  if (window.crypto && typeof window.crypto.randomUUID === "function") {
+    return window.crypto.randomUUID();
+  }
+  customLinkCounter += 1;
+  return `custom-${Date.now()}-${customLinkCounter}`;
+}
 
 function getPlatforms() {
   const builtInLinks = platformDefinitions.map(definition => ({
+    id: definition.key,
     label: fields[definition.labelKey].value.trim() || "Visit link",
     url: fields[definition.key].value.trim(),
-    icon: platformIcons[definition.icon],
+    icon: definition.icon,
     waveform: definition.waveform
   }));
   const additionalLinks = customLinks.map(link => ({
+    id: link.id,
     label: link.label.trim() || "Visit link",
     url: link.url.trim(),
-    icon: platformIcons[link.icon],
+    icon: link.icon,
     waveform: false
   }));
   return [...builtInLinks, ...additionalLinks].filter(item => item.url !== "");
 }
 
+function createWaveform() {
+  const waveform = document.createElement("span");
+  waveform.className = "waveform";
+  waveform.setAttribute("aria-hidden", "true");
+  for (let index = 0; index < 5; index += 1) {
+    waveform.appendChild(document.createElement("i"));
+  }
+  return waveform;
+}
+
+function createLinkElement(link) {
+  const anchor = document.createElement("a");
+  anchor.className = "link-btn";
+  anchor.href = link.url;
+  anchor.target = "_blank";
+  anchor.rel = "noopener noreferrer";
+  anchor.dataset.linkId = link.id;
+
+  const icon = document.createElement("span");
+  icon.className = "platform-icon";
+  icon.setAttribute("aria-hidden", "true");
+  icon.innerHTML = platformIcons[link.icon] || platformIcons.link;
+
+  const label = document.createElement("span");
+  label.className = "btn-label";
+  label.textContent = link.label;
+
+  const content = document.createElement("span");
+  content.className = "btn-content";
+  if (link.waveform) content.appendChild(createWaveform());
+  content.appendChild(label);
+  anchor.append(icon, content);
+  return anchor;
+}
+
+function currentAvatarValue() {
+  return imagePreviewUrls.avatar || fields.avatar.value.trim();
+}
+
+function currentCoverValue() {
+  return imagePreviewUrls.cover || fields.cover.value.trim();
+}
+
+function renderPreview() {
+  const name = fields.name.value.trim() || "Artist Name";
+  previewName.textContent = name;
+  previewBio.textContent = fields.bio.value.trim();
+
+  const avatarURL = safeImageURL(currentAvatarValue());
+  if (avatarURL) {
+    const image = document.createElement("img");
+    image.src = avatarURL;
+    image.alt = name;
+    avatarBox.replaceChildren(image);
+  } else {
+    const initials = name
+      .split(/\s+/)
+      .map(word => word[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
+    avatarBox.textContent = initials || "WL";
+  }
+
+  coverBox.replaceChildren();
+  const coverURL = safeImageURL(currentCoverValue());
+  if (coverURL) {
+    const image = document.createElement("img");
+    image.src = coverURL;
+    image.alt = "";
+    coverBox.appendChild(image);
+  }
+
+  const links = getPlatforms().filter(link => isHttpsUrl(link.url));
+  linksContainer.replaceChildren();
+  if (links.length === 0) {
+    const emptyState = document.createElement("p");
+    emptyState.className = "empty-state";
+    emptyState.textContent = "Add at least one secure link to preview your page.";
+    linksContainer.appendChild(emptyState);
+    return;
+  }
+  links.forEach(link => linksContainer.appendChild(createLinkElement(link)));
+}
+
 function renderCustomLinkInputs() {
   customLinksEditor.replaceChildren();
-
   customLinks.forEach((customLink, index) => {
     const row = document.createElement("div");
     row.className = "custom-link-row";
-
     const rowHeading = document.createElement("div");
     rowHeading.className = "custom-link-row-heading";
+
     const title = document.createElement("span");
     title.className = "custom-link-row-title";
     title.textContent = `Custom link ${index + 1}`;
-    rowHeading.appendChild(title);
 
     const removeButton = document.createElement("button");
     removeButton.className = "remove-link-button";
@@ -125,9 +272,8 @@ function renderCustomLinkInputs() {
       customLinks = customLinks.filter(link => link.id !== customLink.id);
       renderCustomLinkInputs();
       renderPreview();
-      scheduleDraftSave();
     });
-    rowHeading.appendChild(removeButton);
+    rowHeading.append(title, removeButton);
 
     const label = document.createElement("label");
     label.htmlFor = `customLinkLabel${index}`;
@@ -141,7 +287,6 @@ function renderCustomLinkInputs() {
     labelInput.addEventListener("input", () => {
       customLink.label = labelInput.value;
       renderPreview();
-      scheduleDraftSave();
     });
 
     const urlLabel = document.createElement("label");
@@ -156,7 +301,6 @@ function renderCustomLinkInputs() {
     urlInput.addEventListener("input", () => {
       customLink.url = urlInput.value;
       renderPreview();
-      scheduleDraftSave();
     });
 
     const iconLabel = document.createElement("label");
@@ -175,443 +319,762 @@ function renderCustomLinkInputs() {
     iconSelect.addEventListener("change", () => {
       customLink.icon = iconSelect.value;
       renderPreview();
-      scheduleDraftSave();
     });
 
     row.append(rowHeading, label, labelInput, urlLabel, urlInput, iconLabel, iconSelect);
     customLinksEditor.appendChild(row);
   });
-
-  addCustomLinkBtn.disabled = customLinks.length >= MAX_CUSTOM_LINKS;
+  addCustomLinkBtn.disabled = customLinks.length >= 12;
 }
 
-function createWaveform() {
-  const waveform = document.createElement("span");
-  waveform.className = "waveform";
-  waveform.setAttribute("aria-hidden", "true");
-  for (let index = 0; index < 5; index += 1) {
-    waveform.appendChild(document.createElement("i"));
+function setAuthStatus(message, isError = false) {
+  authStatus.textContent = message;
+  authStatus.classList.toggle("error", isError);
+}
+
+function configureAuthForm() {
+  const isRecovery = authMode === "recovery";
+  document.querySelectorAll("[data-auth-mode]").forEach(button => {
+    const active = button.dataset.authMode === authMode;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-selected", String(active));
+  });
+  document.querySelectorAll("[data-auth-method]").forEach(button => {
+    const active = button.dataset.authMethod === authMethod;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-selected", String(active));
+  });
+
+  const isMagicLink = authMethod === "magic";
+  const isSignup = authMode === "signup";
+  byId("authModeSwitch").hidden = isRecovery;
+  byId("authMethodSwitch").hidden = isRecovery;
+  byId("authDivider").hidden = isRecovery;
+  googleSignInBtn.hidden = isRecovery;
+  byId("authEmailLabel").hidden = isRecovery;
+  authEmail.hidden = isRecovery;
+  authEmail.required = !isRecovery;
+  passwordGroup.hidden = isMagicLink;
+  authPassword.required = !isMagicLink;
+  authPassword.autocomplete = isSignup ? "new-password" : "current-password";
+  authPassword.placeholder = isRecovery ? "Choose a new password" : "At least 8 characters";
+  authSubmitBtn.textContent = isRecovery
+    ? "Update password"
+    : isMagicLink
+    ? (isSignup ? "Email me a sign-up link" : "Email me a sign-in link")
+    : (isSignup ? "Create account" : "Sign in");
+  forgotPasswordBtn.hidden = isRecovery || isSignup || isMagicLink;
+}
+
+function showAuth(message = "") {
+  siteHeader.hidden = false;
+  authView.hidden = false;
+  dashboardView.hidden = true;
+  publicView.hidden = true;
+  accountBar.hidden = true;
+  setAuthStatus(message);
+  dashboardLoadFor = "";
+}
+
+function shareURLForSlug(slug) {
+  return `${PUBLIC_SITE_URL}?artist=${encodeURIComponent(slug)}`;
+}
+
+function updateDashboardHeader() {
+  const isPublished = Boolean(artistPage && artistPage.is_published);
+  const shareURL = artistPage ? shareURLForSlug(artistPage.slug) : "";
+  shareUrlText.textContent = isPublished ? shareURL : "Publish your page to make it public";
+  copyShareUrlBtn.disabled = !isPublished;
+  byId("publishStatus").textContent = isPublished ? "Published" : "Not published";
+  byId("publishStatus").classList.toggle("published", isPublished);
+  publishPageBtn.textContent = isPublished ? "Unpublish page" : "Publish page";
+  publishPageBtn.classList.toggle("secondary-button", isPublished);
+}
+
+function populateEditor(page) {
+  fields.name.value = page.display_name || "";
+  fields.bio.value = page.bio || "";
+  fields.slug.value = page.slug || "";
+  fields.avatar.value = page.avatar_url || "";
+  fields.cover.value = page.cover_url || "";
+
+  Object.keys(selectedImages).forEach(key => {
+    selectedImages[key] = null;
+    if (imagePreviewUrls[key].startsWith("blob:")) URL.revokeObjectURL(imagePreviewUrls[key]);
+    imagePreviewUrls[key] = "";
+    imageUploads[key].input.value = "";
+    imageUploads[key].status.textContent = page[`${key}_url`]
+      ? "Using saved image."
+      : (key === "avatar" ? "Upload an image or paste a direct image URL above." : "Use a wide image for the best fit.");
+  });
+
+  const savedLinks = Array.isArray(page.links) ? page.links : [];
+  platformDefinitions.forEach(definition => {
+    const saved = savedLinks.find(link => link && link.id === definition.key);
+    fields[definition.labelKey].value = saved && typeof saved.label === "string"
+      ? saved.label
+      : fields[definition.labelKey].defaultValue;
+    fields[definition.key].value = saved && typeof saved.url === "string" ? saved.url : "";
+  });
+
+  customLinks = savedLinks
+    .filter(link => link && typeof link.id === "string" && !builtInKeys.has(link.id))
+    .slice(0, 12)
+    .map(link => ({
+      id: link.id,
+      label: typeof link.label === "string" ? link.label : "",
+      url: typeof link.url === "string" ? link.url : "",
+      icon: customIconOptions.some(([icon]) => icon === link.icon) ? link.icon : "link"
+    }));
+
+  renderCustomLinkInputs();
+  renderPreview();
+  updateDashboardHeader();
+}
+
+async function ensureArtistPage(user) {
+  const { data: existingPage, error: loadError } = await supabaseClient
+    .from("artist_pages")
+    .select("*")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (loadError) throw loadError;
+  if (existingPage) return existingPage;
+
+  const identity = user.user_metadata && typeof user.user_metadata.full_name === "string"
+    ? user.user_metadata.full_name
+    : (user.email ? user.email.split("@")[0] : "artist");
+  const base = slugify(identity) || "artist";
+  const slug = `${base.slice(0, 38)}-${user.id.slice(0, 8)}`;
+  const { data: newPage, error: createError } = await supabaseClient
+    .from("artist_pages")
+    .insert({
+      user_id: user.id,
+      slug,
+      display_name: identity
+    })
+    .select("*")
+    .single();
+  if (createError) throw createError;
+  return newPage;
+}
+
+async function openDashboard(user) {
+  if (new URLSearchParams(window.location.search).has("artist")) return;
+  if (dashboardLoadFor === user.id && !dashboardView.hidden) return;
+  dashboardLoadFor = user.id;
+  currentUser = user;
+  siteHeader.hidden = false;
+  authView.hidden = true;
+  publicView.hidden = true;
+  dashboardView.hidden = false;
+  accountBar.hidden = false;
+  accountEmail.textContent = user.email || "Your account";
+  pageStatus.textContent = "Loading your page...";
+
+  try {
+    artistPage = await ensureArtistPage(user);
+    populateEditor(artistPage);
+    pageStatus.textContent = "Your account page is ready.";
+    await loadClickStats();
+  } catch (error) {
+    console.error("Could not load the artist dashboard.", error);
+    pageStatus.textContent = `Could not load your dashboard: ${error.message || "check the Supabase database setup."}`;
+    byId("analyticsUpdated").textContent = "Could not load click statistics.";
   }
-  return waveform;
 }
 
-function renderPreview() {
-  const nameVal = fields.name.value.trim() || "Artist Name";
-  const bioVal = fields.bio.value.trim();
-  const avatarVal = uploadedImages.avatar || fields.avatar.value.trim();
-  const coverVal = uploadedImages.cover || fields.cover.value.trim();
+function imageExtension(file) {
+  const extensions = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp"
+  };
+  return extensions[file.type] || "";
+}
 
-  previewName.textContent = nameVal;
-  previewBio.textContent = bioVal;
+async function uploadImage(kind, pageId) {
+  const file = selectedImages[kind];
+  if (!file) return null;
+  const extension = imageExtension(file);
+  if (!extension) throw new Error("Choose a JPG, PNG, or WebP image.");
+  if (file.size > MAX_IMAGE_SIZE) throw new Error("Images must be 5 MB or smaller.");
 
-  if (avatarVal) {
+  const path = `${pageId}/${kind}-${Date.now()}.${extension}`;
+  const { error } = await supabaseClient.storage
+    .from(MEDIA_BUCKET)
+    .upload(path, file, { contentType: file.type, upsert: false });
+  if (error) throw error;
+  const { data } = supabaseClient.storage.from(MEDIA_BUCKET).getPublicUrl(path);
+  if (!data || !data.publicUrl) {
+    const { error: removeError } = await supabaseClient.storage.from(MEDIA_BUCKET).remove([path]);
+    if (removeError) console.error("Could not remove an image after URL generation failed.", removeError);
+    throw new Error("Could not get the uploaded image URL.");
+  }
+  return { path, url: data.publicUrl };
+}
+
+function validatePage() {
+  if (!fields.name.value.trim()) throw new Error("Enter an artist or brand name.");
+
+  const slug = fields.slug.value.trim().toLowerCase();
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 48) {
+    throw new Error("The page address must use lowercase letters, numbers, and single hyphens.");
+  }
+
+  const links = getPlatforms();
+  for (const link of links) {
+    if (!isHttpsUrl(link.url)) {
+      throw new Error(`"${link.label}" needs a valid https:// destination URL.`);
+    }
+  }
+  for (const key of ["avatar", "cover"]) {
+    const imageURL = fields[key].value.trim();
+    if (!selectedImages[key] && imageURL && !isHttpsUrl(imageURL)) {
+      throw new Error("Image URLs must start with https://.");
+    }
+  }
+  return { slug, links };
+}
+
+async function savePage(publishState = null) {
+  if (!artistPage || !currentUser) throw new Error("Your artist page is not loaded. Sign in again.");
+  const { slug, links } = validatePage();
+  const nextIsPublished = publishState === null ? artistPage.is_published : publishState;
+  if (nextIsPublished && links.length === 0) {
+    throw new Error("Add at least one destination link before publishing.");
+  }
+
+  const newlyUploadedPaths = [];
+  const replacedPaths = [];
+  const patch = {
+    slug,
+    display_name: fields.name.value.trim(),
+    bio: fields.bio.value.trim(),
+    links,
+    is_published: nextIsPublished
+  };
+
+  try {
+    for (const key of ["avatar", "cover"]) {
+      const storagePathKey = `${key}_storage_path`;
+      const urlKey = `${key}_url`;
+      const uploaded = await uploadImage(key, artistPage.id);
+      if (uploaded) {
+        newlyUploadedPaths.push(uploaded.path);
+        patch[urlKey] = uploaded.url;
+        patch[storagePathKey] = uploaded.path;
+        if (artistPage[storagePathKey]) replacedPaths.push(artistPage[storagePathKey]);
+      } else {
+        const nextURL = fields[key].value.trim() || null;
+        patch[urlKey] = nextURL;
+        patch[storagePathKey] = nextURL === artistPage[urlKey] ? artistPage[storagePathKey] : null;
+        if (artistPage[storagePathKey] && patch[storagePathKey] === null) {
+          replacedPaths.push(artistPage[storagePathKey]);
+        }
+      }
+    }
+
+    const { data: updatedPage, error } = await supabaseClient
+      .from("artist_pages")
+      .update(patch)
+      .eq("id", artistPage.id)
+      .select("*")
+      .single();
+    if (error) throw error;
+    artistPage = updatedPage;
+
+    for (const key of ["avatar", "cover"]) {
+      if (selectedImages[key]) {
+        selectedImages[key] = null;
+        if (imagePreviewUrls[key].startsWith("blob:")) URL.revokeObjectURL(imagePreviewUrls[key]);
+        imagePreviewUrls[key] = "";
+        imageUploads[key].input.value = "";
+      }
+    }
+    populateEditor(artistPage);
+    updateDashboardHeader();
+    pageStatus.textContent = nextIsPublished ? "Your page is published and saved." : "Your changes are saved.";
+    await loadClickStats();
+
+    if (replacedPaths.length) {
+      const { error: removeError } = await supabaseClient.storage.from(MEDIA_BUCKET).remove(replacedPaths);
+      if (removeError) {
+        console.error("The old artist image could not be removed from storage.", removeError);
+        pageStatus.textContent += " The previous image could not be removed.";
+      }
+    }
+  } catch (error) {
+    if (newlyUploadedPaths.length) {
+      const { error: cleanupError } = await supabaseClient.storage.from(MEDIA_BUCKET).remove(newlyUploadedPaths);
+      if (cleanupError) console.error("Could not clean up an image after saving failed.", cleanupError);
+    }
+    throw error;
+  }
+}
+
+async function loadClickStats() {
+  if (!artistPage) return;
+  const { data, error } = await supabaseClient.rpc("get_my_click_stats", {
+    p_page_id: artistPage.id
+  });
+  if (error) {
+    console.error("Could not load click statistics.", error);
+    byId("totalClicks").textContent = "—";
+    byId("recentClicks").textContent = "—";
+    byId("analyticsUpdated").textContent = "Statistics unavailable. Check that the Supabase setup SQL ran successfully.";
+    byId("clickChart").replaceChildren();
+    byId("linkStats").replaceChildren();
+    return;
+  }
+  renderClickStats(data || {});
+}
+
+function renderClickStats(stats) {
+  const total = Number(stats.total || 0);
+  const byLink = Array.isArray(stats.by_link) ? stats.by_link : [];
+  const byDay = Array.isArray(stats.by_day) ? stats.by_day : [];
+  const dayCounts = new Map(byDay.map(item => [String(item.day).slice(0, 10), Number(item.count || 0)]));
+  const recentTotal = [...dayCounts.values()].reduce((sum, count) => sum + count, 0);
+  byId("totalClicks").textContent = String(total);
+  byId("recentClicks").textContent = String(recentTotal);
+  analyticsUpdated.textContent = "No fan identities are collected.";
+
+  const chart = byId("clickChart");
+  chart.replaceChildren();
+  const today = new Date();
+  const days = [];
+  for (let offset = 6; offset >= 0; offset -= 1) {
+    const date = new Date(today);
+    date.setDate(today.getDate() - offset);
+    const dateKey = date.toISOString().slice(0, 10);
+    days.push({ date, dateKey, count: dayCounts.get(dateKey) || 0 });
+  }
+  const peak = Math.max(1, ...days.map(day => day.count));
+  days.forEach(day => {
+    const column = document.createElement("div");
+    column.className = "chart-column";
+    const value = document.createElement("span");
+    value.className = "chart-value";
+    value.textContent = String(day.count);
+    const barTrack = document.createElement("div");
+    barTrack.className = "chart-bar-track";
+    const bar = document.createElement("div");
+    bar.className = "chart-bar";
+    bar.style.height = `${Math.max(4, (day.count / peak) * 100)}%`;
+    barTrack.appendChild(bar);
+    const label = document.createElement("span");
+    label.className = "chart-day";
+    label.textContent = day.date.toLocaleDateString(undefined, { weekday: "short" });
+    column.title = `${day.date.toLocaleDateString()}: ${day.count} clicks`;
+    column.append(value, barTrack, label);
+    chart.appendChild(column);
+  });
+
+  const statsById = new Map(byLink.map(item => [item.link_id, Number(item.count || 0)]));
+  const list = byId("linkStats");
+  list.replaceChildren();
+  const links = artistPage && Array.isArray(artistPage.links) ? artistPage.links : [];
+  if (links.length === 0) {
+    const empty = document.createElement("li");
+    empty.className = "stats-empty";
+    empty.textContent = "Save a link to see its click count.";
+    list.appendChild(empty);
+    return;
+  }
+  links.forEach(link => {
+    const item = document.createElement("li");
+    const label = document.createElement("span");
+    label.textContent = link.label || "Untitled link";
+    const count = document.createElement("strong");
+    count.textContent = String(statsById.get(link.id) || 0);
+    item.append(label, count);
+    list.appendChild(item);
+  });
+}
+
+function showPublicUnavailable(message) {
+  siteHeader.hidden = true;
+  authView.hidden = true;
+  dashboardView.hidden = true;
+  publicView.hidden = false;
+  accountBar.hidden = true;
+  byId("publicPageCard").hidden = true;
+  byId("publicStatus").textContent = message;
+}
+
+async function loadPublicPage(slug) {
+  siteHeader.hidden = true;
+  authView.hidden = true;
+  dashboardView.hidden = true;
+  publicView.hidden = false;
+  accountBar.hidden = true;
+  byId("publicStatus").textContent = "Loading artist page...";
+  byId("publicPageCard").hidden = true;
+
+  const { data: page, error } = await supabaseClient
+    .from("artist_pages")
+    .select("slug, display_name, bio, avatar_url, cover_url, links")
+    .eq("slug", slug)
+    .eq("is_published", true)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Could not load the public artist page.", error);
+    showPublicUnavailable("This page could not be loaded. Please try again later.");
+    return;
+  }
+  if (!page) {
+    showPublicUnavailable("This artist page is not available.");
+    return;
+  }
+
+  byId("publicPageCard").hidden = false;
+  byId("publicStatus").textContent = "";
+  byId("publicName").textContent = page.display_name || "Artist";
+  byId("publicBio").textContent = page.bio || "";
+  byId("publicCover").replaceChildren();
+  const coverURL = safeImageURL(page.cover_url);
+  if (coverURL) {
     const image = document.createElement("img");
-    image.src = avatarVal;
-    image.alt = nameVal;
-    avatarBox.replaceChildren(image);
+    image.src = coverURL;
+    image.alt = "";
+    byId("publicCover").appendChild(image);
+  }
+
+  const avatar = byId("publicAvatar");
+  avatar.replaceChildren();
+  const avatarURL = safeImageURL(page.avatar_url);
+  if (avatarURL) {
+    const image = document.createElement("img");
+    image.src = avatarURL;
+    image.alt = page.display_name || "Artist";
+    avatar.appendChild(image);
   } else {
-    const initials = nameVal
-      .split(" ")
+    avatar.textContent = (page.display_name || "WL")
+      .split(/\s+/)
       .map(word => word[0])
       .join("")
       .slice(0, 2)
       .toUpperCase();
-    avatarBox.textContent = initials || "KB";
   }
 
-  coverBox.replaceChildren();
-  if (coverVal) {
-    const image = document.createElement("img");
-    image.src = coverVal;
-    image.alt = "";
-    coverBox.appendChild(image);
-  }
-
-  const activeLinks = getPlatforms();
-  linksContainer.replaceChildren();
-
-  if (activeLinks.length === 0) {
-    const emptyState = document.createElement("p");
-    emptyState.className = "empty-state";
-    emptyState.textContent = "Add at least one destination to see your links here.";
-    linksContainer.appendChild(emptyState);
-    return;
-  }
-
-  activeLinks.forEach(link => {
-    const anchor = document.createElement("a");
-    anchor.className = "link-btn";
-    anchor.href = link.url;
-    anchor.target = "_blank";
-    anchor.rel = "noopener noreferrer";
-    const icon = document.createElement("span");
-    icon.className = "platform-icon";
-    icon.setAttribute("aria-hidden", "true");
-    icon.innerHTML = link.icon;
-    const label = document.createElement("span");
-    label.className = "btn-label";
-    label.textContent = link.label;
-    const content = document.createElement("span");
-    content.className = "btn-content";
-    if (link.waveform) {
-      content.appendChild(createWaveform());
-    }
-    content.appendChild(label);
-    anchor.append(icon, content);
-    linksContainer.appendChild(anchor);
-  });
-}
-
-function escapeHTML(value) {
-  return value.replace(/[&<>"']/g, character => {
-    const entities = {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    };
-    return entities[character];
-  });
-}
-
-function readImageAsDataURL(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        resolve(reader.result);
-      } else {
-        reject(new Error("The selected image could not be read."));
-      }
-    };
-    reader.onerror = () => reject(reader.error || new Error("The selected image could not be read."));
-    reader.readAsDataURL(file);
-  });
-}
-
-async function handleImageUpload(key) {
-  const imageUpload = imageUploads[key];
-  const file = imageUpload.input.files[0];
-  if (!file) return;
-
-  const version = ++imageSelectionVersions[key];
-  uploadedImages[key] = "";
-  pendingImageReads[key] = null;
-
-  if (!file.type.startsWith("image/")) {
-    imageUpload.status.textContent = "Choose a valid image file.";
-    imageUpload.input.value = "";
-    renderPreview();
-    scheduleDraftSave();
-    return;
-  }
-
-  imageUpload.url.value = "";
-  imageUpload.status.textContent = "Preparing image...";
-  const readPromise = readImageAsDataURL(file);
-  pendingImageReads[key] = readPromise;
-  renderPreview();
-
-  try {
-    const dataURL = await readPromise;
-    if (version !== imageSelectionVersions[key]) return;
-    uploadedImages[key] = dataURL;
-    imageUpload.status.textContent = `${file.name} is ready.`;
-  } catch (error) {
-    if (version === imageSelectionVersions[key]) {
-      console.error(`Could not read the ${key} image.`, error);
-      imageUpload.status.textContent = "Could not read this image. Try another file.";
-      scheduleDraftSave();
-    }
-  } finally {
-    if (version === imageSelectionVersions[key]) {
-      pendingImageReads[key] = null;
-      renderPreview();
-      if (uploadedImages[key]) {
-        scheduleDraftSave();
-      }
-    }
-  }
-}
-
-function useImageURL(key) {
-  const imageUpload = imageUploads[key];
-  imageSelectionVersions[key] += 1;
-  uploadedImages[key] = "";
-  pendingImageReads[key] = null;
-  imageUpload.input.value = "";
-  imageUpload.status.textContent = imageUpload.url.value.trim()
-    ? "Using this image URL."
-    : "Upload an image or paste a direct image URL above.";
-}
-
-async function buildStandaloneHTML() {
-  await Promise.all(
-    Object.values(pendingImageReads)
-      .filter(read => read !== null)
-      .map(read => read.catch(() => null))
-  );
-
-  const nameVal = escapeHTML(fields.name.value.trim() || "Artist Name");
-  const bioVal = escapeHTML(fields.bio.value.trim());
-  const avatarVal = uploadedImages.avatar || fields.avatar.value.trim();
-  const coverVal = uploadedImages.cover || fields.cover.value.trim();
-  const initials = nameVal
-    .split(" ")
-    .map(word => word[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase() || "KB";
-  const avatarHTML = avatarVal
-    ? `<img src="${escapeHTML(avatarVal)}" alt="${nameVal}" />`
-    : initials;
-  const coverHTML = coverVal
-    ? `<img src="${escapeHTML(coverVal)}" alt="" />`
-    : "";
-  const linksHTML = getPlatforms()
-    .map(
-      link =>
-        `      <a class="btn" href="${escapeHTML(link.url)}" target="_blank" rel="noopener noreferrer"><span class="platform-icon" aria-hidden="true">${link.icon}</span><span class="btn-content">${link.waveform ? waveformHTML : ""}<span class="btn-label">${escapeHTML(link.label)}</span></span></a>`
-    )
-    .join("\n");
-
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${nameVal} — Official Links</title>
-  <style>
-    * { box-sizing: border-box; }
-    body { min-height: 100vh; display: grid; place-items: center; margin: 0; padding: 32px 18px; background: radial-gradient(ellipse at 50% 12%, rgba(195,126,54,.2), transparent 36%), #101112; color: #f7f3ed; font-family: Arial, sans-serif; }
-    .card { width: 100%; max-width: 420px; overflow: hidden; padding: 30px 26px 24px; border: 1px solid #39332c; border-radius: 24px; background: linear-gradient(160deg, #1d1b19, #111214 68%); box-shadow: 0 30px 80px rgba(0,0,0,.4); text-align: center; }
-    .cover { position: relative; height: 130px; overflow: hidden; margin: -30px -26px 0; background: radial-gradient(ellipse at 50% 8%, rgba(195,126,54,.3), transparent 65%), #171513; }
-    .cover::after { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.02), rgba(17,18,20,.78)); content: ""; }
-    .cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
-    .avatar { position: relative; z-index: 1; width: 84px; height: 84px; display: grid; place-items: center; overflow: hidden; margin: -40px auto 17px; border: 1px solid #ffc16d; border-radius: 50%; background: linear-gradient(145deg, #f8c57d, #bb7937); color: #20170d; font-size: 25px; font-weight: bold; }
-    .avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .eyebrow { margin: 0 0 8px; color: #f1a94e; font-size: 9px; font-weight: bold; letter-spacing: 2px; }
-    h1 { margin: 0 0 8px; font-size: 25px; }
-    .bio { margin: 0 auto 25px; color: #aaa7a1; font-size: 13px; line-height: 1.65; }
-    .links { display: grid; gap: 11px; }
-    .btn { position: relative; display: flex; align-items: center; justify-content: center; min-height: 49px; padding: 15px 40px; border: 1px solid rgba(238,230,219,.15); border-radius: 9px; background: rgba(255,255,255,.055); color: #f2eee8; text-decoration: none; font-size: 13px; font-weight: bold; transition: .16s ease; }
-    .platform-icon { position: absolute; left: 15px; display: grid; width: 20px; height: 20px; place-items: center; }
-    .platform-icon svg { display: block; width: 20px; height: 20px; }
-    .btn-content { display: inline-flex; align-items: center; gap: 8px; }
-    .waveform { display: inline-flex; align-items: center; justify-content: center; gap: 2px; width: 17px; height: 14px; color: #f1a94e; }
-    .waveform i { display: block; width: 2px; border-radius: 2px; background: currentColor; animation: waveform-bounce .72s ease-in-out infinite; }
-    .waveform i:nth-child(1) { height: 5px; animation-delay: -.55s; }
-    .waveform i:nth-child(2) { height: 10px; animation-delay: -.35s; }
-    .waveform i:nth-child(3) { height: 7px; animation-delay: -.15s; }
-    .waveform i:nth-child(4) { height: 13px; animation-delay: -.45s; }
-    .waveform i:nth-child(5) { height: 6px; animation-delay: -.25s; }
-    @keyframes waveform-bounce { 0%, 100% { transform: scaleY(.55); opacity: .7; } 50% { transform: scaleY(1); opacity: 1; } }
-    @media (prefers-reduced-motion: reduce) { .waveform i { animation: none; } }
-    .btn:hover { transform: translateY(-2px); border-color: #f1a94e; background: rgba(241,169,78,.12); }
-    footer { display: grid; gap: 6px; margin-top: 30px; color: #777672; }
-    footer span { font-size: 8px; letter-spacing: 1.8px; }
-    footer strong { color: #bbb5ac; font-size: 10px; letter-spacing: 1.6px; }
-    footer i { color: #f1a94e; font-style: normal; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <div class="cover">${coverHTML}</div>
-    <div class="avatar">${avatarHTML}</div>
-    <p class="eyebrow">OFFICIAL LINKS</p>
-    <h1>${nameVal}</h1>
-    <p class="bio">${bioVal}</p>
-    <div class="links">
-${linksHTML}
-    </div>
-    <footer><span>MADE FOR THE MUSIC</span><strong>KUBANSOUND <i>MEDIA</i></strong></footer>
-  </div>
-</body>
-</html>`;
-}
-
-function restoreDraft() {
-  let serializedDraft;
-  try {
-    serializedDraft = localStorage.getItem(DRAFT_STORAGE_KEY);
-  } catch (error) {
-    console.error("Could not access saved Wirelink drafts.", error);
-    draftStatus.textContent = "Draft saving is unavailable in this browser.";
-    return;
-  }
-
-  if (!serializedDraft) {
-    draftStatus.textContent = "Edits autosave on this device.";
-    return;
-  }
-
-  let draft;
-  try {
-    draft = JSON.parse(serializedDraft);
-  } catch (error) {
-    console.error("The saved Wirelink draft is not valid JSON.", error);
-    draftStatus.textContent = "Saved draft could not be restored.";
-    return;
-  }
-
-  if (!draft || draft.version !== 1 || !draft.values || typeof draft.values !== "object") {
-    draftStatus.textContent = "Saved draft could not be restored.";
-    return;
-  }
-
-  Object.entries(fields).forEach(([key, input]) => {
-    if (typeof draft.values[key] === "string") {
-      input.value = draft.values[key];
-    }
-  });
-
-  if (Array.isArray(draft.customLinks)) {
-    customLinks = draft.customLinks
-      .filter(link => link && typeof link.label === "string" && typeof link.url === "string")
-      .slice(0, MAX_CUSTOM_LINKS)
-      .map(link => ({
-        id: `draft-${++customLinkCounter}`,
-        label: link.label,
-        url: link.url,
-        icon: customIconOptions.some(([icon]) => icon === link.icon) ? link.icon : "link"
+  const publicLinks = byId("publicLinks");
+  publicLinks.replaceChildren();
+  const links = Array.isArray(page.links)
+    ? page.links.filter(link => link && typeof link.id === "string" && typeof link.label === "string" && isHttpsUrl(link.url))
+    : [];
+  if (links.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty-state";
+    empty.textContent = "No links have been added yet.";
+    publicLinks.appendChild(empty);
+  } else {
+    links.forEach(link => {
+      publicLinks.appendChild(createLinkElement({
+        ...link,
+        icon: platformIcons[link.icon] ? link.icon : "link",
+        waveform: Boolean(link.waveform)
       }));
-  }
-
-  if (draft.images && typeof draft.images.avatar === "string") {
-    uploadedImages.avatar = draft.images.avatar;
-  }
-  if (draft.images && typeof draft.images.cover === "string") {
-    uploadedImages.cover = draft.images.cover;
-  }
-
-  if (uploadedImages.avatar) {
-    imageUploads.avatar.status.textContent = "Saved profile picture restored.";
-  } else if (fields.avatar.value.trim()) {
-    imageUploads.avatar.status.textContent = "Using this image URL.";
-  }
-  if (uploadedImages.cover) {
-    imageUploads.cover.status.textContent = "Saved cover image restored.";
-  } else if (fields.cover.value.trim()) {
-    imageUploads.cover.status.textContent = "Using this image URL.";
-  }
-  draftStatus.textContent = "Saved draft restored from this browser.";
-}
-
-async function saveDraft() {
-  clearTimeout(draftSaveTimer);
-  try {
-    await Promise.all(
-      Object.values(pendingImageReads)
-        .filter(read => read !== null)
-        .map(read => read.catch(() => null))
-    );
-
-    const values = {};
-    Object.entries(fields).forEach(([key, input]) => {
-      values[key] = input.value;
     });
-
-    const draft = {
-      version: 1,
-      values,
-      images: uploadedImages,
-      customLinks: customLinks.map(({ label, url, icon }) => ({ label, url, icon })),
-      savedAt: new Date().toISOString()
-    };
-    localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
-    draftStatus.textContent = "Draft saved on this device.";
-  } catch (error) {
-    console.error("Could not save the Wirelink draft.", error);
-    if (error && (error.name === "QuotaExceededError" || error.name === "NS_ERROR_DOM_QUOTA_REACHED")) {
-      draftStatus.textContent = "Draft not saved: browser storage is full. Download your page to keep it.";
-    } else {
-      draftStatus.textContent = "Could not save this draft in the browser.";
-    }
   }
+
+  publicLinks.onclick = event => {
+    const anchor = event.target.closest("a[data-link-id]");
+    if (!anchor) return;
+    void supabaseClient.rpc("record_link_click", {
+      p_slug: page.slug,
+      p_link_id: anchor.dataset.linkId
+    }).then(({ error: clickError }) => {
+      if (!clickError) return;
+      console.error("Could not record this link click.", clickError);
+      byId("publicStatus").textContent = "This link opened, but its click could not be recorded.";
+    }).catch(error => {
+      console.error("Could not record this link click.", error);
+      byId("publicStatus").textContent = "This link opened, but its click could not be recorded.";
+    });
+  };
 }
 
-function scheduleDraftSave() {
-  clearTimeout(draftSaveTimer);
-  draftStatus.textContent = "Saving draft...";
-  draftSaveTimer = setTimeout(saveDraft, 500);
+function authRedirectURL() {
+  return `${window.location.origin}${window.location.pathname}`;
 }
 
-async function downloadStandaloneHTML() {
-  const htmlOutput = await buildStandaloneHTML();
-  const name = fields.name.value.trim().toLowerCase();
-  const filename = name.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "artist-page";
-  const pageBlob = new Blob([htmlOutput], { type: "text/html;charset=utf-8" });
-  const pageURL = URL.createObjectURL(pageBlob);
-  const downloadLink = document.createElement("a");
-  downloadLink.href = pageURL;
-  downloadLink.download = `wirelink-${filename}.html`;
-  document.body.appendChild(downloadLink);
-  downloadLink.click();
-  downloadLink.remove();
-  setTimeout(() => URL.revokeObjectURL(pageURL), 1000);
-}
-
-Object.entries(fields).forEach(([key, input]) => {
-  input.addEventListener("input", () => {
-    if (key === "avatar" || key === "cover") {
-      useImageURL(key);
-    }
-    renderPreview();
-    scheduleDraftSave();
+document.querySelectorAll("[data-auth-mode]").forEach(button => {
+  button.addEventListener("click", () => {
+    authMode = button.dataset.authMode;
+    configureAuthForm();
+    setAuthStatus("");
   });
 });
 
-Object.keys(imageUploads).forEach(key => {
-  imageUploads[key].input.addEventListener("change", () => handleImageUpload(key));
+document.querySelectorAll("[data-auth-method]").forEach(button => {
+  button.addEventListener("click", () => {
+    authMethod = button.dataset.authMethod;
+    configureAuthForm();
+    setAuthStatus("");
+  });
+});
+
+authForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  setAuthStatus("");
+  authSubmitBtn.disabled = true;
+  try {
+    const email = authEmail.value.trim();
+    if (authMode === "recovery") {
+      const { error } = await supabaseClient.auth.updateUser({ password: authPassword.value });
+      if (error) throw error;
+      authMode = "signin";
+      authMethod = "password";
+      configureAuthForm();
+      authPassword.value = "";
+      setAuthStatus("Password updated. Opening your dashboard...");
+      const { data, error: sessionError } = await supabaseClient.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (data.session && data.session.user) await openDashboard(data.session.user);
+      return;
+    }
+
+    if (authMethod === "magic") {
+      const { error } = await supabaseClient.auth.signInWithOtp({
+        email,
+        options: {
+          shouldCreateUser: authMode === "signup",
+          emailRedirectTo: authRedirectURL()
+        }
+      });
+      if (error) throw error;
+      setAuthStatus(authMode === "signup"
+        ? "Check your email to finish creating your account."
+        : "Check your email for your sign-in link.");
+      return;
+    }
+
+    if (authMode === "signup") {
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password: authPassword.value,
+        options: { emailRedirectTo: authRedirectURL() }
+      });
+      if (error) throw error;
+      if (!data.session) {
+        setAuthStatus("Account created. Check your email to confirm your address, then sign in.");
+      } else {
+        setAuthStatus("Account created. Opening your dashboard...");
+      }
+      return;
+    }
+
+    const { error } = await supabaseClient.auth.signInWithPassword({
+      email,
+      password: authPassword.value
+    });
+    if (error) throw error;
+    setAuthStatus("Signed in. Opening your dashboard...");
+  } catch (error) {
+    console.error("Authentication request failed.", error);
+    setAuthStatus(error.message || "Could not complete sign-in. Please try again.", true);
+  } finally {
+    authSubmitBtn.disabled = false;
+  }
+});
+
+googleSignInBtn.addEventListener("click", async () => {
+  setAuthStatus("");
+  googleSignInBtn.disabled = true;
+  try {
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: authRedirectURL() }
+    });
+    if (error) throw error;
+  } catch (error) {
+    console.error("Google sign-in could not be started.", error);
+    setAuthStatus(error.message || "Google sign-in could not be started.", true);
+    googleSignInBtn.disabled = false;
+  }
+});
+
+forgotPasswordBtn.addEventListener("click", async () => {
+  const email = authEmail.value.trim();
+  if (!email) {
+    setAuthStatus("Enter your email address first.", true);
+    authEmail.focus();
+    return;
+  }
+  forgotPasswordBtn.disabled = true;
+  try {
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+      redirectTo: authRedirectURL()
+    });
+    if (error) throw error;
+    setAuthStatus("If an account exists for that email, a password reset link is on its way.");
+  } catch (error) {
+    console.error("Password reset request failed.", error);
+    setAuthStatus(error.message || "Could not send a password reset email.", true);
+  } finally {
+    forgotPasswordBtn.disabled = false;
+  }
+});
+
+signOutBtn.addEventListener("click", async () => {
+  signOutBtn.disabled = true;
+  try {
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) throw error;
+  } catch (error) {
+    console.error("Could not sign out.", error);
+    pageStatus.textContent = error.message || "Could not sign out. Please try again.";
+  } finally {
+    signOutBtn.disabled = false;
+  }
 });
 
 addCustomLinkBtn.addEventListener("click", () => {
-  customLinks.push({
-    id: `custom-${++customLinkCounter}`,
-    label: "",
-    url: "",
-    icon: "link"
-  });
+  if (customLinks.length >= 12) return;
+  customLinks.push({ id: makeId(), label: "", url: "", icon: "link" });
   renderCustomLinkInputs();
   renderPreview();
-  scheduleDraftSave();
 });
 
-saveDraftBtn.addEventListener("click", saveDraft);
+Object.values(fields).forEach(input => {
+  input.addEventListener("input", () => {
+    renderPreview();
+    pageStatus.textContent = "Unsaved changes";
+  });
+});
 
-copyCodeBtn.addEventListener("click", async () => {
-  let htmlOutput;
+["avatar", "cover"].forEach(key => {
+  const imageUpload = imageUploads[key];
+  imageUpload.input.addEventListener("change", () => {
+    const file = imageUpload.input.files && imageUpload.input.files[0];
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      imageUpload.status.textContent = "Choose a JPG, PNG, or WebP image.";
+      imageUpload.input.value = "";
+      return;
+    }
+    if (file.size > MAX_IMAGE_SIZE) {
+      imageUpload.status.textContent = "Images must be 5 MB or smaller.";
+      imageUpload.input.value = "";
+      return;
+    }
+
+    selectedImages[key] = file;
+    if (imagePreviewUrls[key].startsWith("blob:")) URL.revokeObjectURL(imagePreviewUrls[key]);
+    imagePreviewUrls[key] = URL.createObjectURL(file);
+    imageUpload.url.value = "";
+    imageUpload.status.textContent = `${file.name} is ready to upload when you save.`;
+    renderPreview();
+    pageStatus.textContent = "Unsaved changes";
+  });
+
+  imageUpload.url.addEventListener("input", () => {
+    if (selectedImages[key]) {
+      selectedImages[key] = null;
+      imageUpload.input.value = "";
+      if (imagePreviewUrls[key].startsWith("blob:")) URL.revokeObjectURL(imagePreviewUrls[key]);
+      imagePreviewUrls[key] = "";
+    }
+    imageUpload.status.textContent = imageUpload.url.value.trim()
+      ? "Using this image URL."
+      : (key === "avatar" ? "Upload an image or paste a direct image URL above." : "Use a wide image for the best fit.");
+    renderPreview();
+  });
+});
+
+savePageBtn.addEventListener("click", async () => {
+  savePageBtn.disabled = true;
+  publishPageBtn.disabled = true;
+  pageStatus.textContent = "Saving your page...";
   try {
-    htmlOutput = await buildStandaloneHTML();
+    await savePage();
   } catch (error) {
-    console.error("Could not prepare the Wirelink page HTML.", error);
-    copyStatus.textContent = "Could not prepare the page HTML.";
+    console.error("Could not save the artist page.", error);
+    pageStatus.textContent = error.message || "Could not save your page. Please try again.";
+  } finally {
+    savePageBtn.disabled = false;
+    publishPageBtn.disabled = false;
+  }
+});
+
+publishPageBtn.addEventListener("click", async () => {
+  const nextState = !artistPage || !artistPage.is_published;
+  if (!nextState && !window.confirm("Unpublish your artist page? Fans will no longer be able to open its public link.")) {
+    return;
+  }
+  publishPageBtn.disabled = true;
+  savePageBtn.disabled = true;
+  pageStatus.textContent = nextState ? "Publishing your page..." : "Unpublishing your page...";
+  try {
+    await savePage(nextState);
+  } catch (error) {
+    console.error("Could not update the page publishing status.", error);
+    pageStatus.textContent = error.message || "Could not update publishing status.";
+  } finally {
+    publishPageBtn.disabled = false;
+    savePageBtn.disabled = false;
+  }
+});
+
+copyShareUrlBtn.addEventListener("click", async () => {
+  if (!artistPage || !artistPage.is_published) return;
+  try {
+    await navigator.clipboard.writeText(shareURLForSlug(artistPage.slug));
+    pageStatus.textContent = "Public link copied.";
+  } catch (error) {
+    console.error("Could not copy the public page link.", error);
+    pageStatus.textContent = "Could not copy the link. Copy it from the public-link field.";
+  }
+});
+
+async function startApplication() {
+  configureAuthForm();
+  renderCustomLinkInputs();
+  renderPreview();
+
+  const requestedSlug = new URLSearchParams(window.location.search).get("artist");
+  if (requestedSlug) {
+    await loadPublicPage(requestedSlug);
     return;
   }
 
-  try {
-    await navigator.clipboard.writeText(htmlOutput);
-    copyStatus.textContent = "Copied! Paste into any HTML file or Blogger/cPanel page.";
-    setTimeout(() => {
-      copyStatus.textContent = "";
-    }, 4000);
-  } catch (error) {
-    console.error("Could not copy the Wirelink page HTML.", error);
-    copyStatus.textContent = "Could not auto-copy. Check browser clipboard permissions.";
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    window.setTimeout(() => {
+      if (event === "PASSWORD_RECOVERY") {
+        authMode = "recovery";
+        authMethod = "password";
+        configureAuthForm();
+        showAuth("Enter a new password for your account.");
+      } else if (session && session.user) {
+        void openDashboard(session.user);
+      } else if (event === "SIGNED_OUT") {
+        currentUser = null;
+        artistPage = null;
+        showAuth();
+      }
+    }, 0);
+  });
+
+  const { data, error } = await supabaseClient.auth.getSession();
+  if (error) {
+    console.error("Could not check the sign-in session.", error);
+    showAuth("Could not check your sign-in status. Please refresh and try again.");
+    return;
+  }
+  if (data.session && data.session.user) {
+    await openDashboard(data.session.user);
+  } else {
+    showAuth();
+  }
+}
+
+startApplication().catch(error => {
+  console.error("Wirelink could not start.", error);
+  if (new URLSearchParams(window.location.search).has("artist")) {
+    showPublicUnavailable("Wirelink could not load this page. Please try again later.");
+  } else {
+    showAuth("Wirelink could not start. Check your connection and reload the page.");
   }
 });
-
-downloadPageBtn.addEventListener("click", async () => {
-  try {
-    await downloadStandaloneHTML();
-    copyStatus.textContent = "Downloaded. Upload the HTML to a host to publish it online.";
-  } catch (error) {
-    console.error("Could not create the Wirelink page download.", error);
-    copyStatus.textContent = "Could not create the download. Try copying the HTML instead.";
-  }
-});
-
-restoreDraft();
-renderCustomLinkInputs();
-renderPreview();

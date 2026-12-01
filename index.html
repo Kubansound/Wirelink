@@ -8,23 +8,114 @@
 </head>
 <body>
   <div class="site-shell">
-    <header class="topbar">
+    <header id="siteHeader" class="topbar">
     <a class="brand" href="#" aria-label="Wirelink home">
       <img class="brand-logo" src="assets/wirelink-logo.png" alt="Wirelink Artist Page Builder — Build. Share. Grow." />
     </a>
-    <span class="topbar-note"><span class="live-dot"></span> LIVE BUILDER</span>
+    <span id="topbarNote" class="topbar-note"><span class="live-dot"></span> ARTIST PAGES</span>
+    <div id="accountBar" class="account-bar" hidden>
+    <span id="accountEmail" class="account-email"></span>
+    <button id="signOutBtn" class="secondary-button" type="button">Sign out</button>
+    </div>
     </header>
 
-    <main class="app">
+    <main id="authView" class="auth-view">
+    <section class="auth-card">
+      <p class="eyebrow">YOUR ARTIST DASHBOARD</p>
+      <h1>Make your <span>Wirelink.</span></h1>
+      <p class="auth-description">Create your artist page, share one link with fans, and see how it performs.</p>
+
+      <div id="authModeSwitch" class="auth-mode-switch" role="tablist" aria-label="Account action">
+        <button class="auth-tab active" data-auth-mode="signin" type="button" role="tab" aria-selected="true">Sign in</button>
+        <button class="auth-tab" data-auth-mode="signup" type="button" role="tab" aria-selected="false">Create account</button>
+      </div>
+
+      <div id="authMethodSwitch" class="auth-method-switch" role="tablist" aria-label="Sign-in method">
+        <button class="auth-method active" data-auth-method="password" type="button" role="tab" aria-selected="true">Email &amp; password</button>
+        <button class="auth-method" data-auth-method="magic" type="button" role="tab" aria-selected="false">Email link</button>
+      </div>
+
+      <form id="authForm">
+        <label id="authEmailLabel" for="authEmail">Email address</label>
+        <input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com" />
+        <div id="passwordGroup">
+          <label for="authPassword">Password</label>
+          <input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" />
+        </div>
+        <button id="authSubmitBtn" class="auth-submit" type="submit">Sign in</button>
+      </form>
+
+      <button id="forgotPasswordBtn" class="text-button" type="button">Forgot password?</button>
+      <div id="authDivider" class="auth-divider"><span>or</span></div>
+      <button id="googleSignInBtn" class="google-button" type="button">
+        <span class="google-mark" aria-hidden="true">G</span>
+        Continue with Google
+      </button>
+      <p id="authStatus" class="auth-status" role="status" aria-live="polite"></p>
+      <p class="auth-footnote">Your dashboard is private to your account. Click statistics are aggregate and don’t identify fans.</p>
+    </section>
+    </main>
+
+    <main id="dashboardView" class="dashboard-view" hidden>
+    <section class="dashboard-overview">
+      <div>
+        <p class="eyebrow">YOUR PRIVATE SPACE</p>
+        <h1>Artist <span>dashboard.</span></h1>
+        <p class="dashboard-description">Edit your page, publish your link, and follow visits from your fans.</p>
+      </div>
+      <div class="share-panel">
+        <div>
+          <span class="share-label">YOUR PUBLIC LINK</span>
+          <strong id="shareUrlText">Save your page to get a link</strong>
+        </div>
+        <button id="copyShareUrlBtn" class="secondary-button" type="button" disabled>Copy link</button>
+      </div>
+    </section>
+
+    <section class="analytics-panel" aria-labelledby="analyticsTitle">
+      <div class="analytics-heading">
+        <div>
+          <p class="eyebrow">PERFORMANCE</p>
+          <h2 id="analyticsTitle">Link activity</h2>
+        </div>
+        <span id="analyticsUpdated" class="analytics-updated">Click totals update as fans visit.</span>
+      </div>
+      <div class="metrics-grid">
+        <article class="metric-card">
+          <span>Total clicks</span>
+          <strong id="totalClicks">—</strong>
+        </article>
+        <article class="metric-card">
+          <span>Last 30 days</span>
+          <strong id="recentClicks">—</strong>
+        </article>
+        <article class="metric-card">
+          <span>Page status</span>
+          <strong id="publishStatus" class="publish-status">Not published</strong>
+        </article>
+      </div>
+      <div class="analytics-details">
+        <div>
+          <h3>Recent activity</h3>
+          <div id="clickChart" class="click-chart" aria-label="Daily clicks for the last 7 days"></div>
+        </div>
+        <div>
+          <h3>Clicks by link</h3>
+          <ul id="linkStats" class="link-stats"></ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="app">
     <section class="editor">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">YOUR DIGITAL HOME</p>
-          <h1>Build your <span>Wirelink.</span></h1>
+        <p class="eyebrow">YOUR DIGITAL HOME</p>
+        <h2 class="editor-title">Build your <span>Wirelink.</span></h2>
         </div>
-        <span class="step-badge">01 <span>/ 02</span></span>
+      <span class="step-badge">EDIT <span>/ PUBLISH</span></span>
       </div>
-      <p class="subtitle">Bring your music, socials, and story together on one page. Your preview updates as you edit.</p>
+    <p class="subtitle">Bring your music, socials, and story together on one page. Your preview updates as you edit.</p>
 
       <div class="form-section">
         <div class="form-section-heading">
@@ -36,10 +127,17 @@
         </div>
 
         <label for="displayName">Artist or brand name</label>
-        <input type="text" id="displayName" value="AG WISH" placeholder="Enter artist or brand name" autocomplete="name" />
+        <input type="text" id="displayName" placeholder="Enter artist or brand name" autocomplete="name" maxlength="80" />
 
         <label for="bioText">Your bio <span class="optional-note">Short and memorable</span></label>
-        <input type="text" id="bioText" value="Recording Artist • Producer • Art is an act of intentionality" placeholder="A short line about you" />
+        <input type="text" id="bioText" placeholder="A short line about you" maxlength="280" />
+
+        <label for="slugInput">Your page address</label>
+        <div class="slug-input-wrap">
+          <span>kubansound.github.io/Wirelink/?artist=</span>
+          <input type="text" id="slugInput" autocomplete="off" maxlength="48" placeholder="your-name" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" />
+        </div>
+        <p class="field-hint">Use lowercase letters, numbers, and hyphens. Your public page appears after you publish.</p>
 
         <label for="avatarUrl">Profile picture URL <span class="optional-note">Optional</span></label>
         <input type="url" id="avatarUrl" placeholder="https://example.com/photo.jpg" autocomplete="url" />
@@ -66,22 +164,22 @@
         <label for="spotifyLabel">Spotify button text</label>
         <input type="text" id="spotifyLabel" value="Listen on Spotify" maxlength="48" />
         <label for="spotifyUrl">Spotify URL</label>
-        <input type="url" id="spotifyUrl" value="https://open.spotify.com" placeholder="https://open.spotify.com/..." autocomplete="url" />
+        <input type="url" id="spotifyUrl" placeholder="https://open.spotify.com/..." autocomplete="url" />
 
         <label for="appleLabel">Apple Music button text</label>
         <input type="text" id="appleLabel" value="Listen on Apple Music" maxlength="48" />
         <label for="appleUrl">Apple Music URL</label>
-        <input type="url" id="appleUrl" value="https://music.apple.com" placeholder="https://music.apple.com/..." autocomplete="url" />
+        <input type="url" id="appleUrl" placeholder="https://music.apple.com/..." autocomplete="url" />
 
         <label for="audiomackLabel">Audiomack button text</label>
         <input type="text" id="audiomackLabel" value="Stream on Audiomack" maxlength="48" />
         <label for="audiomackUrl">Audiomack URL</label>
-        <input type="url" id="audiomackUrl" value="https://audiomack.com" placeholder="https://audiomack.com/..." autocomplete="url" />
+        <input type="url" id="audiomackUrl" placeholder="https://audiomack.com/..." autocomplete="url" />
 
         <label for="youtubeLabel">YouTube button text</label>
         <input type="text" id="youtubeLabel" value="Watch on YouTube" maxlength="48" />
         <label for="youtubeUrl">YouTube URL</label>
-        <input type="url" id="youtubeUrl" value="https://youtube.com" placeholder="https://youtube.com/..." autocomplete="url" />
+        <input type="url" id="youtubeUrl" placeholder="https://youtube.com/..." autocomplete="url" />
 
         <label for="websiteLabel">Website button text</label>
         <input type="text" id="websiteLabel" value="Visit Website" maxlength="48" />
@@ -92,12 +190,12 @@
         <label for="instagramLabel">Instagram button text</label>
         <input type="text" id="instagramLabel" value="Follow on Instagram" maxlength="48" />
         <label for="instagramUrl">Instagram URL</label>
-        <input type="url" id="instagramUrl" value="https://instagram.com/kubansoundmedia" placeholder="https://instagram.com/..." autocomplete="url" />
+        <input type="url" id="instagramUrl" placeholder="https://instagram.com/..." autocomplete="url" />
 
         <label for="tiktokLabel">TikTok button text</label>
         <input type="text" id="tiktokLabel" value="Follow on TikTok" maxlength="48" />
         <label for="tiktokUrl">TikTok URL</label>
-        <input type="url" id="tiktokUrl" value="https://www.tiktok.com" placeholder="https://www.tiktok.com/@..." autocomplete="url" />
+        <input type="url" id="tiktokUrl" placeholder="https://www.tiktok.com/@..." autocomplete="url" />
 
         <div class="custom-links-heading">
           <div>
@@ -110,18 +208,13 @@
       </div>
 
       <div class="actions">
-        <button id="saveDraftBtn" class="secondary-button" type="button">Save draft</button>
-        <button id="copyCodeBtn" class="secondary-button" type="button">Copy HTML</button>
-        <button id="downloadPageBtn" type="button">
-          <span>Download page</span>
-          <span class="button-arrow" aria-hidden="true">↗</span>
-        </button>
+        <button id="savePageBtn" class="secondary-button" type="button">Save changes</button>
+        <button id="publishPageBtn" type="button">Publish page</button>
       </div>
       <div class="action-statuses">
-        <span id="draftStatus" class="status" role="status" aria-live="polite"></span>
-        <span id="copyStatus" class="status" role="status" aria-live="polite"></span>
+        <span id="pageStatus" class="status" role="status" aria-live="polite"></span>
       </div>
-      <p class="export-note">Drafts are saved in this browser. Download the HTML to publish with a hosting provider.</p>
+      <p class="export-note">Your page is saved to your account. Publish it to share a public link with fans.</p>
     </section>
 
     <section class="preview-wrap" aria-label="Live Wirelink preview">
@@ -154,8 +247,34 @@
         </div>
       </div>
     </section>
+      </div>
+    </main>
+
+    <main id="publicView" class="public-view" hidden>
+      <section id="publicPageCard" class="public-page-card">
+        <div id="publicCover" class="public-cover"></div>
+        <div class="public-profile">
+          <div id="publicAvatar" class="public-avatar">WL</div>
+          <p class="profile-label">OFFICIAL LINKS</p>
+          <h1 id="publicName"></h1>
+          <p id="publicBio" class="public-bio"></p>
+        </div>
+        <div id="publicLinks" class="links-list"></div>
+        <footer class="powered-by">
+          <span>MADE FOR THE MUSIC</span>
+          <strong>KUBANSOUND <i>MEDIA</i></strong>
+        </footer>
+      </section>
+      <aside class="create-page-cta">
+        <p>Want a page like this?</p>
+        <a href="https://kubansound.github.io/Wirelink/" target="_blank" rel="noopener noreferrer">
+          Create your own free Wirelink <span aria-hidden="true">↗</span>
+        </a>
+      </aside>
+      <p id="publicStatus" class="public-status" role="status"></p>
     </main>
   </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="script.js"></script>
 </body>
 </html>
