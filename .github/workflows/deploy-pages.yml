@@ -33,6 +33,7 @@ jobs:
           mkdir -p _site/assets
           cp index.html style.css script.js _site/
           cp assets/wirelink-logo.png _site/assets/
+          cp assets/images.jfif _site/assets/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
