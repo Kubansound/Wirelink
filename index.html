@@ -63,24 +63,50 @@
           </div>
         </div>
 
-        <label for="spotifyUrl">Spotify</label>
+        <label for="spotifyLabel">Spotify button text</label>
+        <input type="text" id="spotifyLabel" value="Listen on Spotify" maxlength="48" />
+        <label for="spotifyUrl">Spotify URL</label>
         <input type="url" id="spotifyUrl" value="https://open.spotify.com" placeholder="https://open.spotify.com/..." autocomplete="url" />
 
-        <label for="appleUrl">Apple Music</label>
+        <label for="appleLabel">Apple Music button text</label>
+        <input type="text" id="appleLabel" value="Listen on Apple Music" maxlength="48" />
+        <label for="appleUrl">Apple Music URL</label>
         <input type="url" id="appleUrl" value="https://music.apple.com" placeholder="https://music.apple.com/..." autocomplete="url" />
 
-        <label for="audiomackUrl">Audiomack</label>
+        <label for="audiomackLabel">Audiomack button text</label>
+        <input type="text" id="audiomackLabel" value="Stream on Audiomack" maxlength="48" />
+        <label for="audiomackUrl">Audiomack URL</label>
         <input type="url" id="audiomackUrl" value="https://audiomack.com" placeholder="https://audiomack.com/..." autocomplete="url" />
 
-        <label for="youtubeUrl">YouTube</label>
+        <label for="youtubeLabel">YouTube button text</label>
+        <input type="text" id="youtubeLabel" value="Watch on YouTube" maxlength="48" />
+        <label for="youtubeUrl">YouTube URL</label>
         <input type="url" id="youtubeUrl" value="https://youtube.com" placeholder="https://youtube.com/..." autocomplete="url" />
 
+        <label for="websiteLabel">Website button text</label>
+        <input type="text" id="websiteLabel" value="Visit Website" maxlength="48" />
+        <label for="websiteUrl">Website URL <span class="optional-note">Optional</span></label>
+        <input type="url" id="websiteUrl" placeholder="https://yourwebsite.com" autocomplete="url" />
+
         <p class="platform-group-label">SOCIAL PROFILES</p>
-        <label for="instagramUrl">Instagram</label>
+        <label for="instagramLabel">Instagram button text</label>
+        <input type="text" id="instagramLabel" value="Follow on Instagram" maxlength="48" />
+        <label for="instagramUrl">Instagram URL</label>
         <input type="url" id="instagramUrl" value="https://instagram.com/kubansoundmedia" placeholder="https://instagram.com/..." autocomplete="url" />
 
-        <label for="tiktokUrl">TikTok</label>
+        <label for="tiktokLabel">TikTok button text</label>
+        <input type="text" id="tiktokLabel" value="Follow on TikTok" maxlength="48" />
+        <label for="tiktokUrl">TikTok URL</label>
         <input type="url" id="tiktokUrl" value="https://www.tiktok.com" placeholder="https://www.tiktok.com/@..." autocomplete="url" />
+
+        <div class="custom-links-heading">
+          <div>
+            <p class="platform-group-label">CUSTOM LINKS</p>
+            <p class="field-hint">Add another destination and choose its icon.</p>
+          </div>
+          <button id="addCustomLinkBtn" class="secondary-button" type="button">Add link</button>
+        </div>
+        <div id="customLinksEditor" class="custom-links-editor"></div>
       </div>
 
       <div class="actions">

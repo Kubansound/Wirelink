@@ -3,11 +3,19 @@ const fields = {
   bio: document.getElementById("bioText"),
   avatar: document.getElementById("avatarUrl"),
   cover: document.getElementById("coverUrl"),
+  spotifyLabel: document.getElementById("spotifyLabel"),
   spotify: document.getElementById("spotifyUrl"),
+  appleLabel: document.getElementById("appleLabel"),
   apple: document.getElementById("appleUrl"),
+  audiomackLabel: document.getElementById("audiomackLabel"),
   audiomack: document.getElementById("audiomackUrl"),
+  youtubeLabel: document.getElementById("youtubeLabel"),
   youtube: document.getElementById("youtubeUrl"),
+  websiteLabel: document.getElementById("websiteLabel"),
+  website: document.getElementById("websiteUrl"),
+  instagramLabel: document.getElementById("instagramLabel"),
   instagram: document.getElementById("instagramUrl"),
+  tiktokLabel: document.getElementById("tiktokLabel"),
   tiktok: document.getElementById("tiktokUrl")
 };
 
@@ -19,6 +27,8 @@ const linksContainer = document.getElementById("linksContainer");
 const copyCodeBtn = document.getElementById("copyCodeBtn");
 const saveDraftBtn = document.getElementById("saveDraftBtn");
 const downloadPageBtn = document.getElementById("downloadPageBtn");
+const addCustomLinkBtn = document.getElementById("addCustomLinkBtn");
+const customLinksEditor = document.getElementById("customLinksEditor");
 const draftStatus = document.getElementById("draftStatus");
 const copyStatus = document.getElementById("copyStatus");
 const imageUploads = {
@@ -41,6 +51,12 @@ const DRAFT_STORAGE_KEY = "wirelink.artist-page.draft.v1";
 let draftSaveTimer = null;
 
 const platformIcons = {
+  website: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#f1a94e" stroke-width="1.7"/><path d="M3.5 12h17M12 3c2.4 2.5 3.5 5.5 3.5 9s-1.1 6.5-3.5 9c-2.4-2.5-3.5-5.5-3.5-9S9.6 5.5 12 3Z" fill="none" stroke="#f1a94e" stroke-width="1.5"/></svg>',
+  link: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 14.5 5-5M8 16H6a4 4 0 0 1 0-8h4m4 0h4a4 4 0 0 1 0 8h-4" fill="none" stroke="#f1a94e" stroke-width="2" stroke-linecap="round"/></svg>',
+  music: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 18V5l7-1v13M14 8l7-1" fill="none" stroke="#f1a94e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="10" cy="18" rx="4" ry="3" fill="#f1a94e"/><ellipse cx="17" cy="16" rx="4" ry="3" fill="#f1a94e"/></svg>',
+  video: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="3" fill="none" stroke="#f1a94e" stroke-width="1.8"/><path d="m16 10 6-3v10l-6-3" fill="none" stroke="#f1a94e" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  camera: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3a2 2 0 0 1 2 2v10H2V9a2 2 0 0 1 2-2Z" fill="none" stroke="#f1a94e" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="#f1a94e" stroke-width="1.8"/></svg>',
+  shop: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1 12H5L4 9Z" fill="none" stroke="#f1a94e" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 9V6a4 4 0 0 1 8 0v3" fill="none" stroke="#f1a94e" stroke-width="1.8" stroke-linecap="round"/></svg>',
   spotify: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1ED760"/><path d="M5.5 9.2c4.4-1.2 8.8-.8 13 1.2M6.6 12.2c3.5-.9 7.1-.5 10.4 1M7.5 15.1c2.8-.6 5.4-.3 7.9.7" fill="none" stroke="#101112" stroke-width="1.7" stroke-linecap="round"/></svg>',
   apple: '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="apple-music-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FC5C7D"/><stop offset="1" stop-color="#E63367"/></linearGradient></defs><rect x="1" y="1" width="22" height="22" rx="7" fill="url(#apple-music-gradient)"/><path d="M10 16V7.2l8.4-2v8.7M10 7.2l8.4-2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="7.5" cy="17.5" rx="2.5" ry="1.8" fill="#fff" transform="rotate(-25 7.5 17.5)"/><ellipse cx="15.9" cy="15.4" rx="2.5" ry="1.8" fill="#fff" transform="rotate(-25 15.9 15.4)"/></svg>',
   audiomack: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V9h4v11H3Zm7 0V4h4v16h-4Zm7 0V7h4v13h-4Z" fill="#F6A34A"/></svg>',
@@ -49,15 +65,124 @@ const platformIcons = {
   tiktok: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="#111"/><path d="M14.4 4h2.7c.2 1.8 1.2 2.9 3.1 3.2V10a8.1 8.1 0 0 1-3.1-1v5.1a5.1 5.1 0 1 1-5.1-5.1c.4 0 .8 0 1.2.1V12a2.2 2.2 0 1 0 1.2 2V4Z" fill="#25F4EE" transform="translate(-.5 .2)"/><path d="M14.4 4h2.7c.2 1.8 1.2 2.9 3.1 3.2V10a8.1 8.1 0 0 1-3.1-1v5.1a5.1 5.1 0 1 1-5.1-5.1c.4 0 .8 0 1.2.1V12a2.2 2.2 0 1 0 1.2 2V4Z" fill="#FE2C55" transform="translate(.5 -.2)"/><path d="M14.4 4h2.7c.2 1.8 1.2 2.9 3.1 3.2V10a8.1 8.1 0 0 1-3.1-1v5.1a5.1 5.1 0 1 1-5.1-5.1c.4 0 .8 0 1.2.1V12a2.2 2.2 0 1 0 1.2 2V4Z" fill="#fff"/></svg>'
 };
 
+const platformDefinitions = [
+  { key: "spotify", labelKey: "spotifyLabel", icon: "spotify", waveform: true },
+  { key: "apple", labelKey: "appleLabel", icon: "apple", waveform: true },
+  { key: "audiomack", labelKey: "audiomackLabel", icon: "audiomack", waveform: true },
+  { key: "youtube", labelKey: "youtubeLabel", icon: "youtube", waveform: true },
+  { key: "website", labelKey: "websiteLabel", icon: "website", waveform: false },
+  { key: "instagram", labelKey: "instagramLabel", icon: "instagram", waveform: false },
+  { key: "tiktok", labelKey: "tiktokLabel", icon: "tiktok", waveform: false }
+];
+const customIconOptions = [
+  ["website", "Website"],
+  ["link", "Link"],
+  ["music", "Music"],
+  ["video", "Video"],
+  ["camera", "Camera"],
+  ["shop", "Shop"]
+];
+let customLinks = [];
+let customLinkCounter = 0;
+const MAX_CUSTOM_LINKS = 12;
+
 function getPlatforms() {
-  return [
-    { label: "Listen on Spotify", url: fields.spotify.value.trim(), icon: platformIcons.spotify, waveform: true },
-    { label: "Listen on Apple Music", url: fields.apple.value.trim(), icon: platformIcons.apple, waveform: true },
-    { label: "Stream on Audiomack", url: fields.audiomack.value.trim(), icon: platformIcons.audiomack, waveform: true },
-    { label: "Watch on YouTube", url: fields.youtube.value.trim(), icon: platformIcons.youtube, waveform: true },
-    { label: "Follow on Instagram", url: fields.instagram.value.trim(), icon: platformIcons.instagram, waveform: false },
-    { label: "Follow on TikTok", url: fields.tiktok.value.trim(), icon: platformIcons.tiktok, waveform: false }
-  ].filter(item => item.url !== "");
+  const builtInLinks = platformDefinitions.map(definition => ({
+    label: fields[definition.labelKey].value.trim() || "Visit link",
+    url: fields[definition.key].value.trim(),
+    icon: platformIcons[definition.icon],
+    waveform: definition.waveform
+  }));
+  const additionalLinks = customLinks.map(link => ({
+    label: link.label.trim() || "Visit link",
+    url: link.url.trim(),
+    icon: platformIcons[link.icon],
+    waveform: false
+  }));
+  return [...builtInLinks, ...additionalLinks].filter(item => item.url !== "");
+}
+
+function renderCustomLinkInputs() {
+  customLinksEditor.replaceChildren();
+
+  customLinks.forEach((customLink, index) => {
+    const row = document.createElement("div");
+    row.className = "custom-link-row";
+
+    const rowHeading = document.createElement("div");
+    rowHeading.className = "custom-link-row-heading";
+    const title = document.createElement("span");
+    title.className = "custom-link-row-title";
+    title.textContent = `Custom link ${index + 1}`;
+    rowHeading.appendChild(title);
+
+    const removeButton = document.createElement("button");
+    removeButton.className = "remove-link-button";
+    removeButton.type = "button";
+    removeButton.textContent = "Remove";
+    removeButton.setAttribute("aria-label", `Remove custom link ${index + 1}`);
+    removeButton.addEventListener("click", () => {
+      customLinks = customLinks.filter(link => link.id !== customLink.id);
+      renderCustomLinkInputs();
+      renderPreview();
+      scheduleDraftSave();
+    });
+    rowHeading.appendChild(removeButton);
+
+    const label = document.createElement("label");
+    label.htmlFor = `customLinkLabel${index}`;
+    label.textContent = "Button text";
+    const labelInput = document.createElement("input");
+    labelInput.id = label.htmlFor;
+    labelInput.type = "text";
+    labelInput.maxLength = 48;
+    labelInput.value = customLink.label;
+    labelInput.placeholder = "e.g. Book me";
+    labelInput.addEventListener("input", () => {
+      customLink.label = labelInput.value;
+      renderPreview();
+      scheduleDraftSave();
+    });
+
+    const urlLabel = document.createElement("label");
+    urlLabel.htmlFor = `customLinkUrl${index}`;
+    urlLabel.textContent = "Destination URL";
+    const urlInput = document.createElement("input");
+    urlInput.id = urlLabel.htmlFor;
+    urlInput.type = "url";
+    urlInput.placeholder = "https://example.com";
+    urlInput.autocomplete = "url";
+    urlInput.value = customLink.url;
+    urlInput.addEventListener("input", () => {
+      customLink.url = urlInput.value;
+      renderPreview();
+      scheduleDraftSave();
+    });
+
+    const iconLabel = document.createElement("label");
+    iconLabel.htmlFor = `customLinkIcon${index}`;
+    iconLabel.textContent = "Link icon";
+    const iconSelect = document.createElement("select");
+    iconSelect.id = iconLabel.htmlFor;
+    iconSelect.setAttribute("aria-label", `Icon for custom link ${index + 1}`);
+    customIconOptions.forEach(([icon, iconName]) => {
+      const option = document.createElement("option");
+      option.value = icon;
+      option.textContent = iconName;
+      option.selected = customLink.icon === icon;
+      iconSelect.appendChild(option);
+    });
+    iconSelect.addEventListener("change", () => {
+      customLink.icon = iconSelect.value;
+      renderPreview();
+      scheduleDraftSave();
+    });
+
+    row.append(rowHeading, label, labelInput, urlLabel, urlInput, iconLabel, iconSelect);
+    customLinksEditor.appendChild(row);
+  });
+
+  addCustomLinkBtn.disabled = customLinks.length >= MAX_CUSTOM_LINKS;
 }
 
 function createWaveform() {
@@ -341,6 +466,18 @@ function restoreDraft() {
     }
   });
 
+  if (Array.isArray(draft.customLinks)) {
+    customLinks = draft.customLinks
+      .filter(link => link && typeof link.label === "string" && typeof link.url === "string")
+      .slice(0, MAX_CUSTOM_LINKS)
+      .map(link => ({
+        id: `draft-${++customLinkCounter}`,
+        label: link.label,
+        url: link.url,
+        icon: customIconOptions.some(([icon]) => icon === link.icon) ? link.icon : "link"
+      }));
+  }
+
   if (draft.images && typeof draft.images.avatar === "string") {
     uploadedImages.avatar = draft.images.avatar;
   }
@@ -379,6 +516,7 @@ async function saveDraft() {
       version: 1,
       values,
       images: uploadedImages,
+      customLinks: customLinks.map(({ label, url, icon }) => ({ label, url, icon })),
       savedAt: new Date().toISOString()
     };
     localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
@@ -428,6 +566,18 @@ Object.keys(imageUploads).forEach(key => {
   imageUploads[key].input.addEventListener("change", () => handleImageUpload(key));
 });
 
+addCustomLinkBtn.addEventListener("click", () => {
+  customLinks.push({
+    id: `custom-${++customLinkCounter}`,
+    label: "",
+    url: "",
+    icon: "link"
+  });
+  renderCustomLinkInputs();
+  renderPreview();
+  scheduleDraftSave();
+});
+
 saveDraftBtn.addEventListener("click", saveDraft);
 
 copyCodeBtn.addEventListener("click", async () => {
@@ -463,4 +613,5 @@ downloadPageBtn.addEventListener("click", async () => {
 });
 
 restoreDraft();
+renderCustomLinkInputs();
 renderPreview();
