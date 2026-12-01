@@ -8,9 +8,12 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLI
 const byId = id => document.getElementById(id);
 
 const authView = byId("authView");
+const landingView = byId("landingView");
 const dashboardView = byId("dashboardView");
 const publicView = byId("publicView");
 const siteHeader = byId("siteHeader");
+const siteFooter = byId("siteFooter");
+const marketingNav = byId("marketingNav");
 const accountBar = byId("accountBar");
 const accountEmail = byId("accountEmail");
 const authForm = byId("authForm");
@@ -368,6 +371,9 @@ function configureAuthForm() {
 
 function showAuth(message = "") {
   siteHeader.hidden = false;
+  siteFooter.hidden = false;
+  marketingNav.hidden = true;
+  landingView.hidden = true;
   authView.hidden = false;
   dashboardView.hidden = true;
   publicView.hidden = true;
@@ -378,6 +384,18 @@ function showAuth(message = "") {
 
 function shareURLForSlug(slug) {
   return `${PUBLIC_SITE_URL}?artist=${encodeURIComponent(slug)}`;
+}
+
+function showLanding() {
+  siteHeader.hidden = false;
+  siteFooter.hidden = false;
+  marketingNav.hidden = false;
+  landingView.hidden = false;
+  authView.hidden = true;
+  dashboardView.hidden = true;
+  publicView.hidden = true;
+  accountBar.hidden = true;
+  dashboardLoadFor = "";
 }
 
 function updateDashboardHeader() {
@@ -465,6 +483,9 @@ async function openDashboard(user) {
   dashboardLoadFor = user.id;
   currentUser = user;
   siteHeader.hidden = false;
+  siteFooter.hidden = false;
+  marketingNav.hidden = true;
+  landingView.hidden = true;
   authView.hidden = true;
   publicView.hidden = true;
   dashboardView.hidden = false;
@@ -695,6 +716,9 @@ function renderClickStats(stats) {
 
 function showPublicUnavailable(message) {
   siteHeader.hidden = true;
+  siteFooter.hidden = false;
+  marketingNav.hidden = true;
+  landingView.hidden = true;
   authView.hidden = true;
   dashboardView.hidden = true;
   publicView.hidden = false;
@@ -705,6 +729,9 @@ function showPublicUnavailable(message) {
 
 async function loadPublicPage(slug) {
   siteHeader.hidden = true;
+  siteFooter.hidden = true;
+  marketingNav.hidden = true;
+  landingView.hidden = true;
   authView.hidden = true;
   dashboardView.hidden = true;
   publicView.hidden = false;
@@ -799,6 +826,23 @@ async function loadPublicPage(slug) {
 function authRedirectURL() {
   return `${window.location.origin}${window.location.pathname}`;
 }
+
+document.querySelectorAll("[data-open-auth]").forEach(button => {
+  button.addEventListener("click", () => {
+    authMode = button.dataset.openAuth;
+    authMethod = "password";
+    configureAuthForm();
+    showAuth();
+  });
+});
+
+byId("backToHomeBtn").addEventListener("click", showLanding);
+document.querySelector(".brand").addEventListener("click", event => {
+  if (!currentUser && !new URLSearchParams(window.location.search).has("artist")) {
+    event.preventDefault();
+    showLanding();
+  }
+});
 
 document.querySelectorAll("[data-auth-mode]").forEach(button => {
   button.addEventListener("click", () => {
@@ -1052,7 +1096,7 @@ async function startApplication() {
       } else if (event === "SIGNED_OUT") {
         currentUser = null;
         artistPage = null;
-        showAuth();
+        showLanding();
       }
     }, 0);
   });
@@ -1066,7 +1110,7 @@ async function startApplication() {
   if (data.session && data.session.user) {
     await openDashboard(data.session.user);
   } else {
-    showAuth();
+    showLanding();
   }
 }
 

@@ -13,14 +13,117 @@
       <img class="brand-logo" src="assets/wirelink-logo.png" alt="Wirelink Artist Page Builder — Build. Share. Grow." />
     </a>
     <span id="topbarNote" class="topbar-note"><span class="live-dot"></span> ARTIST PAGES</span>
+    <nav id="marketingNav" class="marketing-nav" aria-label="Account">
+      <button class="nav-signin" data-open-auth="signin" type="button">Sign in</button>
+      <button class="nav-signup" data-open-auth="signup" type="button">Create account</button>
+    </nav>
     <div id="accountBar" class="account-bar" hidden>
     <span id="accountEmail" class="account-email"></span>
     <button id="signOutBtn" class="secondary-button" type="button">Sign out</button>
     </div>
     </header>
 
-    <main id="authView" class="auth-view">
+    <main id="landingView" class="landing-view">
+      <section class="landing-hero">
+        <div class="landing-copy">
+          <p class="eyebrow">YOUR MUSIC. YOUR STORY. ONE LINK.</p>
+          <h1>Give your music <span>one beautiful home.</span></h1>
+          <p class="landing-description">Bring your tracks, videos, socials, and story together on one page. Share one link with fans and see which links they love.</p>
+          <div class="landing-actions">
+            <button class="landing-primary" data-open-auth="signup" type="button">Create your free page <span aria-hidden="true">→</span></button>
+            <a class="landing-secondary" href="#how-wirelink-works">See how it works</a>
+          </div>
+          <p class="landing-note">Mobile-ready for iPhone and Android. No app download needed.</p>
+          <div class="landing-highlights" aria-label="Wirelink benefits">
+            <span><i aria-hidden="true">✓</i> One link for everything</span>
+            <span><i aria-hidden="true">✓</i> Make it yours</span>
+            <span><i aria-hidden="true">✓</i> Track link clicks</span>
+          </div>
+        </div>
+
+        <div class="device-showcase" aria-label="Preview of Wirelink on iPhone and Android">
+          <div class="device-orbit device-orbit-one"></div>
+          <div class="device-orbit device-orbit-two"></div>
+          <div class="device-label ios-label">IPHONE PREVIEW</div>
+          <div class="device-label android-label">ANDROID PREVIEW</div>
+          <div class="demo-device demo-ios" aria-hidden="true">
+            <div class="demo-screen">
+              <div class="demo-status"><span>9:41</span><span>● ● ●</span></div>
+              <div class="demo-cover"><span>NEW RELEASE</span></div>
+              <div class="demo-profile">
+                <div class="demo-avatar">WL</div>
+                <span class="demo-kicker">OFFICIAL LINKS</span>
+                <strong>Your Artist</strong>
+                <span class="demo-bio">Music, moments, and everything in between.</span>
+              </div>
+              <div class="demo-links">
+                <div class="demo-link"><span class="demo-icon spotify-icon">S</span><span>Listen on Spotify</span><b>↗</b></div>
+                <div class="demo-link"><span class="demo-icon apple-icon">♪</span><span>Apple Music</span><b>↗</b></div>
+                <div class="demo-link"><span class="demo-icon video-icon">▶</span><span>Watch on YouTube</span><b>↗</b></div>
+                <div class="demo-link"><span class="demo-icon social-icon">◎</span><span>Follow on Instagram</span><b>↗</b></div>
+              </div>
+              <div class="demo-footer"><span>Powered by:</span><img src="assets/images.jfif" alt="" /><strong>KUBANSOUND <i>MEDIA</i></strong></div>
+            </div>
+          </div>
+          <div class="demo-device demo-android" aria-hidden="true">
+            <div class="demo-camera"></div>
+            <div class="demo-screen">
+              <div class="demo-status"><span>9:41</span><span>● ● ●</span></div>
+              <div class="demo-cover demo-cover-alt"><span>LIVE NOW</span></div>
+              <div class="demo-profile">
+                <div class="demo-avatar">WL</div>
+                <span class="demo-kicker">OFFICIAL LINKS</span>
+                <strong>Your Artist</strong>
+                <span class="demo-bio">Your sound, all in one place.</span>
+              </div>
+              <div class="demo-links">
+                <div class="demo-link"><span class="demo-icon spotify-icon">S</span><span>Listen on Spotify</span><b>↗</b></div>
+                <div class="demo-link"><span class="demo-icon video-icon">▶</span><span>Watch on YouTube</span><b>↗</b></div>
+                <div class="demo-link"><span class="demo-icon social-icon">◎</span><span>Follow on Instagram</span><b>↗</b></div>
+              </div>
+              <div class="demo-footer"><span>Powered by:</span><img src="assets/images.jfif" alt="" /><strong>KUBANSOUND <i>MEDIA</i></strong></div>
+            </div>
+          </div>
+          <div class="showcase-caption"><span class="live-dot"></span> ONE PAGE. EVERY SCREEN.</div>
+        </div>
+      </section>
+
+      <section id="how-wirelink-works" class="landing-how">
+        <div class="landing-section-heading">
+          <p class="eyebrow">BUILT FOR THE WAY ARTISTS SHARE</p>
+          <h2>Less searching. <span>More listening.</span></h2>
+          <p>Give fans one simple destination for the places they can hear, watch, and follow you.</p>
+        </div>
+        <div class="landing-feature-grid">
+          <article class="landing-feature">
+            <span class="feature-number">01</span>
+            <h3>Bring it together</h3>
+            <p>Add your music, videos, socials, website, and custom links to one artist page.</p>
+          </article>
+          <article class="landing-feature">
+            <span class="feature-number">02</span>
+            <h3>Make it yours</h3>
+            <p>Add your name, story, and images, then preview your page as you build it.</p>
+          </article>
+          <article class="landing-feature">
+            <span class="feature-number">03</span>
+            <h3>Share and learn</h3>
+            <p>Publish one easy-to-share link and see aggregate clicks on your destinations.</p>
+          </article>
+        </div>
+        <div class="landing-bottom-cta">
+          <div>
+            <p class="eyebrow">READY WHEN YOU ARE</p>
+            <h2>Your next release deserves <span>one link.</span></h2>
+          </div>
+          <button class="landing-primary" data-open-auth="signup" type="button">Create your free page <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+    </main>
+
+    <main id="authView" class="auth-view" hidden>
     <section class="auth-card">
+      <button id="backToHomeBtn" class="text-button back-home-button" type="button">← Back to Wirelink home</button>
       <p class="eyebrow">YOUR ARTIST DASHBOARD</p>
       <h1>Make your <span>Wirelink.</span></h1>
       <p class="auth-description">Create your artist page, share one link with fans, and see how it performs.</p>
@@ -241,8 +344,11 @@
           <div id="linksContainer" class="links-list"></div>
 
           <footer class="powered-by">
-            <span>MADE FOR THE MUSIC</span>
-            <strong>KUBANSOUND <i>MEDIA</i></strong>
+            <a class="brand-credit" href="https://www.instagram.com/kubansoundmedia/" target="_blank" rel="noopener noreferrer" aria-label="Visit Kuban Sound Media on Instagram">
+              <span>Powered by:</span>
+              <img src="assets/images.jfif" alt="" />
+              <strong>KUBANSOUND <i>MEDIA</i></strong>
+            </a>
           </footer>
         </div>
       </div>
@@ -261,8 +367,11 @@
         </div>
         <div id="publicLinks" class="links-list"></div>
         <footer class="powered-by">
-          <span>MADE FOR THE MUSIC</span>
-          <strong>KUBANSOUND <i>MEDIA</i></strong>
+          <a class="brand-credit" href="https://www.instagram.com/kubansoundmedia/" target="_blank" rel="noopener noreferrer" aria-label="Visit Kuban Sound Media on Instagram">
+            <span>Powered by:</span>
+            <img src="assets/images.jfif" alt="" />
+            <strong>KUBANSOUND <i>MEDIA</i></strong>
+          </a>
         </footer>
       </section>
       <aside class="create-page-cta">
@@ -273,6 +382,13 @@
       </aside>
       <p id="publicStatus" class="public-status" role="status"></p>
     </main>
+    <footer id="siteFooter" class="site-footer">
+      <a class="brand-credit" href="https://www.instagram.com/kubansoundmedia/" target="_blank" rel="noopener noreferrer" aria-label="Visit Kuban Sound Media on Instagram">
+        <span>Powered by:</span>
+        <img src="assets/images.jfif" alt="" />
+        <strong>KUBANSOUND <i>MEDIA</i></strong>
+      </a>
+    </footer>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="script.js"></script>
