@@ -1,11 +1,13 @@
 const SUPABASE_URL = "https://caiknjejophbyvtctckk.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_xya0SafVGsKZUom8j_YB9Q_nvg8_NtS";
-const PUBLIC_SITE_URL = "https://kubansound.github.io/Wirelink/";
+const PUBLIC_SITE_URL = new URL("./", window.location.href).href;
 const MEDIA_BUCKET = "artist-media";
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const publicSiteBase = new URL(PUBLIC_SITE_URL);
 
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const byId = id => document.getElementById(id);
+byId("shareUrlPrefix").textContent = `${publicSiteBase.host}${publicSiteBase.pathname}?artist=`;
 
 const authView = byId("authView");
 const landingView = byId("landingView");

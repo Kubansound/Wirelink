@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://daluxcaremusicempire.com/sitemap.xml

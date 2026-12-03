@@ -13,7 +13,8 @@
       <img class="brand-logo" src="assets/wirelink-logo.png" alt="Wirelink Artist Page Builder — Build. Share. Grow." />
     </a>
     <span id="topbarNote" class="topbar-note"><span class="live-dot"></span> ARTIST PAGES</span>
-    <nav id="marketingNav" class="marketing-nav" aria-label="Account">
+    <nav id="marketingNav" class="marketing-nav" aria-label="Main navigation">
+      <a class="nav-blog" href="blog/">Blog</a>
       <button class="nav-signin" data-open-auth="signin" type="button">Sign in</button>
       <button class="nav-signup" data-open-auth="signup" type="button">Create account</button>
     </nav>
@@ -237,7 +238,7 @@
 
         <label for="slugInput">Your page address</label>
         <div class="slug-input-wrap">
-          <span>kubansound.github.io/Wirelink/?artist=</span>
+          <span id="shareUrlPrefix">daluxcaremusicempire.com/?artist=</span>
           <input type="text" id="slugInput" autocomplete="off" maxlength="48" placeholder="your-name" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" />
         </div>
         <p class="field-hint">Use lowercase letters, numbers, and hyphens. Your public page appears after you publish.</p>
@@ -376,7 +377,7 @@
       </section>
       <aside class="create-page-cta">
         <p>Want a page like this?</p>
-        <a href="https://kubansound.github.io/Wirelink/" target="_blank" rel="noopener noreferrer">
+        <a href="./">
           Create your own free Wirelink <span aria-hidden="true">↗</span>
         </a>
       </aside>
@@ -388,6 +389,9 @@
         <img src="assets/images.jfif" alt="" />
         <strong>KUBANSOUND <i>MEDIA</i></strong>
       </a>
+      <nav class="site-footer-links" aria-label="Site links">
+        <a href="blog/">Blog</a>
+      </nav>
     </footer>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
