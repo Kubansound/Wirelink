@@ -129,6 +129,30 @@ function isHttpsUrl(value) {
   }
 }
 
+const platformDomains = {
+  spotify: ["spotify.com", "open.spotify.com"],
+  apple: ["music.apple.com"],
+  audiomack: ["audiomack.com"],
+  youtube: ["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"],
+  instagram: ["instagram.com", "www.instagram.com"],
+  tiktok: ["tiktok.com", "www.tiktok.com"]
+};
+
+function isPlatformUrl(platform, value) {
+  if (!isHttpsUrl(value)) return false;
+  const allowedDomains = platformDomains[platform];
+  if (!allowedDomains) return true;
+
+  try {
+    const hostname = new URL(value).hostname.toLowerCase();
+    return allowedDomains.some(domain =>
+      hostname === domain || hostname.endsWith(`.${domain}`)
+    );
+  } catch {
+    return false;
+  }
+}
+
 function safeImageURL(value) {
   if (!value) return "";
   if (value.startsWith("blob:")) return value;
@@ -244,7 +268,7 @@ function renderPreview() {
     coverBox.appendChild(image);
   }
 
-  const links = getPlatforms().filter(link => isHttpsUrl(link.url));
+  const links = getPlatforms().filter(link => isPlatformUrl(link.id, link.url));
   linksContainer.replaceChildren();
   if (links.length === 0) {
     const emptyState = document.createElement("p");
@@ -550,6 +574,17 @@ function validatePage() {
     if (!isHttpsUrl(link.url)) {
       throw new Error(`"${link.label}" needs a valid https:// destination URL.`);
     }
+    if (!isPlatformUrl(link.id, link.url)) {
+      const platformName = {
+        spotify: "Spotify",
+        apple: "Apple Music",
+        audiomack: "Audiomack",
+        youtube: "YouTube",
+        instagram: "Instagram",
+        tiktok: "TikTok"
+      }[link.id] || "This platform";
+      throw new Error(`Enter a valid ${platformName} link for "${link.label}".`);
+    }
   }
   for (const key of ["avatar", "cover"]) {
     const imageURL = fields[key].value.trim();
@@ -643,8 +678,8 @@ async function loadClickStats() {
   });
   if (error) {
     console.error("Could not load click statistics.", error);
-    byId("totalClicks").textContent = "—";
-    byId("recentClicks").textContent = "—";
+    byId("totalClicks").textContent = "â€”";
+    byId("recentClicks").textContent = "â€”";
     byId("analyticsUpdated").textContent = "Statistics unavailable. Check that the Supabase setup SQL ran successfully.";
     byId("clickChart").replaceChildren();
     byId("linkStats").replaceChildren();
@@ -791,7 +826,12 @@ async function loadPublicPage(slug) {
   const publicLinks = byId("publicLinks");
   publicLinks.replaceChildren();
   const links = Array.isArray(page.links)
-    ? page.links.filter(link => link && typeof link.id === "string" && typeof link.label === "string" && isHttpsUrl(link.url))
+    ? page.links.filter(link =>
+        link &&
+        typeof link.id === "string" &&
+        typeof link.label === "string" &&
+        isPlatformUrl(link.id, link.url)
+      )
     : [];
   if (links.length === 0) {
     const empty = document.createElement("p");
